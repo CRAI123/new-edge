@@ -113,92 +113,92 @@ const PRINTER_IMAGE_FALLBACKS: {
   {
     brand: "Bambu Lab",
     model_keywords: ["X1 Carbon", "X1C"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+orange+black+3D+printer+clean+line+art+cell+shading+simple+pure+white+studio+background+soft+subtle+shadows+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+orange+black+3D+printer+clean+line+art+cell+shading+simple+pure+white+studio+background+soft+subtle+shadows+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Bambu Lab",
     model_keywords: ["P1P"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+desktop+3D+printer+orange+black+body+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+desktop+3D+printer+orange+black+body+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Bambu Lab",
     model_keywords: ["P1S"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+3D+printer+black+body+orange+accents+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+3D+printer+black+body+orange+accents+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Bambu Lab",
     model_keywords: ["A1 Mini"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+compact+mini+3D+printer+orange+white+small+cute+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+compact+mini+3D+printer+orange+white+small+cute+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Creality",
     model_keywords: ["K2 Plus", "K2+"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+large+format+3D+printer+red+black+bold+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+large+format+3D+printer+red+black+bold+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Creality",
     model_keywords: ["Ender 3 V3", "Ender3 V3", "Ender-3 V3"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+classic+3D+printer+black+frame+red+accents+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+classic+3D+printer+black+frame+red+accents+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Creality",
     model_keywords: ["K1 Max"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+large+coreXY+3D+printer+red+black+sturdy+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+large+coreXY+3D+printer+red+black+sturdy+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Snapmaker",
     model_keywords: ["Artisan"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+premium+3D+printer+dark+gray+blue+accents+elegant+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+premium+3D+printer+dark+gray+blue+accents+elegant+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Snapmaker",
     model_keywords: ["J1s", "J1 S"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+dual+extruder+3D+printer+gray+blue+modern+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+dual+extruder+3D+printer+gray+blue+modern+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Raise3D",
     model_keywords: ["E2CF"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+industrial+3D+printer+dark+blue+gray+professional+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+industrial+3D+printer+dark+blue+gray+professional+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Raise3D",
     model_keywords: ["Pro3"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+industrial+grade+3D+printer+dark+gray+dual+extruder+robust+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+industrial+grade+3D+printer+dark+gray+dual+extruder+robust+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "QIDI",
     model_keywords: ["X-Smart 3", "XSmart 3"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+compact+desktop+3D+printer+yellow+black+cheerful+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+compact+desktop+3D+printer+yellow+black+cheerful+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "QIDI",
     model_keywords: ["X-Max 3", "XMax 3"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+large+format+3D+printer+yellow+black+industrial+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+large+format+3D+printer+yellow+black+industrial+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Formlabs",
     model_keywords: ["Form 3+", "Form3+"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+sleek+white+SLA+resin+3D+printer+purple+accents+modern+elegant+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+sleek+white+SLA+resin+3D+printer+purple+accents+modern+elegant+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Formlabs",
     model_keywords: ["Form 4", "Form4"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+modern+SLA+3D+printer+white+purple+high+tech+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+modern+SLA+3D+printer+white+purple+high+tech+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Markforged",
     model_keywords: ["Mark Two", "Mark 2"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+industrial+3D+printer+black+silver+carbon+fiber+professional+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+industrial+3D+printer+black+silver+carbon+fiber+professional+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Voron",
     model_keywords: ["Voron 2.4", "Voron2.4", "Voron 2 4"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+DIY+coreXY+3D+printer+orange+black+open+frame+maker+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+DIY+coreXY+3D+printer+orange+black+open+frame+maker+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   },
   {
     brand: "Anycubic",
     model_keywords: ["Kobra 3 Combo", "Kobra3 Combo"],
-    art_prompt_url: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+multi+color+3D+printer+green+black+vibrant+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
+    art_prompt_url: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+multi+color+3D+printer+green+black+vibrant+clean+line+art+cell+shading+simple+pure+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9"
   }
 ];
 

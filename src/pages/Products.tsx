@@ -29,7 +29,7 @@ const FALLBACK_PRODUCTS: ProductItem[] = [
     icon: "Sticker",
     color: "from-[#0071e3] to-[#5ac8fa]",
     description: "工作室吉祥物小瑞奇系列徽章，采用 PLA+ 材料高精度打印，表面哑光处理，搭配可拆式磁吸背扣，即可佩戴又可做冰箱贴。",
-    image: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+cute+round+mascot+character+3D+printed+badge+pin+blue+white+colors+clean+line+art+cell+shading+simple+plain+white+background+soft+shadows+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9",
+    image: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+cute+round+mascot+character+3D+printed+badge+pin+blue+white+colors+clean+line+art+cell+shading+simple+plain+white+background+soft+shadows+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9",
     tags: ["3D打印", "吉祥物", "限量周边"]
   },
   {
@@ -38,7 +38,7 @@ const FALLBACK_PRODUCTS: ProductItem[] = [
     icon: "Palette",
     color: "from-[#ff375f] to-[#ff9500]",
     description: "由工作室成员手绘封面设计的原创笔记本，内页搭配 120g 米黄护眼纸张，适合随手记录灵感与课堂笔记。",
-    image: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+hand+drawn+watercolor+notebook+cover+creative+colorful+splashes+artistic+design+clean+line+art+cell+shading+simple+plain+light+beige+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9",
+    image: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+hand+drawn+watercolor+notebook+cover+creative+colorful+splashes+artistic+design+clean+line+art+cell+shading+simple+plain+light+beige+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9",
     tags: ["手绘设计", "文具", "日常好物"]
   },
   {
@@ -47,8 +47,8 @@ const FALLBACK_PRODUCTS: ProductItem[] = [
     icon: "GraduationCap",
     color: "from-[#28cd41] to-[#34c759]",
     description: "重磅 16 安加厚帆布，正面印有工作室原创 slogan 与机械结构线稿，日常通勤、装书装电脑都方便。",
-    image: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+canvas+tote+bag+teen+maker+robot+line+art+print+green+accent+clean+line+art+cell+shading+simple+plain+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9",
-    tags: ["环保帆布", "通勤必备", "大容"]
+    image: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+canvas+tote+bag+teen+maker+robot+line+art+print+green+accent+clean+line+art+cell+shading+simple+plain+white+studio+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9",
+    tags: ["环保帆布", "通勤必备", "大容量"]
   },
   {
     id: "4",
@@ -56,7 +56,7 @@ const FALLBACK_PRODUCTS: ProductItem[] = [
     icon: "Sparkles",
     color: "from-[#af52de] to-[#ff2d55]",
     description: "精选工作室历次活动的原创设计贴纸 40+ 款，包含机械结构、编程梗图、创客标语等主题，PVC 防水覆膜持久耐用。",
-    image: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+colorful+sticker+pack+collection+robot+programming+funny+maker+slogan+purple+pink+theme+clean+line+art+cell+shading+simple+plain+light+purple+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9",
+    image: "https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+colorful+sticker+pack+collection+robot+programming+funny+maker+slogan+purple+pink+theme+clean+line+art+cell+shading+simple+plain+light+purple+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9",
     tags: ["贴纸", "40+ 款", "防水覆膜"]
   }
 ];

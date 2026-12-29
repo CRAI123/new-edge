@@ -308,14 +308,15 @@ export default function Home() {
               </div>
               <input 
                 type="text" 
+                aria-label="搜索课件"
                 placeholder="搜索课件，如 Python"
                 value={heroSearch}
                 onChange={(e) => setHeroSearch(e.target.value)}
-                className="w-full pl-14 pr-24 md:pr-32 py-4 rounded-[2rem] bg-[#f5f5f7] border-2 border-transparent focus:bg-white focus:border-[#0071e3] outline-none transition-all shadow-xl shadow-black/5 text-lg"
+                className="min-w-0 w-full pl-14 pr-24 md:pr-32 py-4 rounded-[2rem] bg-[#f5f5f7] border-2 border-transparent focus:bg-white focus:border-[#0071e3] outline-none transition-all shadow-xl shadow-black/5 text-lg"
               />
               <button 
                 type="submit"
-                className="absolute right-2 top-1/2 -translate-y-1/2 px-5 md:px-8 py-3 rounded-full bg-[#1d1d1f] text-white font-bold hover:bg-black transition-all active:scale-95 text-sm ripple-target"
+                className="absolute right-2 top-1/2 -translate-y-1/2 px-5 md:px-8 py-3 rounded-full bg-[#1d1d1f] text-white font-bold hover:bg-black transition-all active:scale-95 text-sm whitespace-nowrap"
               >
                 搜索
               </button>
@@ -333,12 +334,15 @@ export default function Home() {
           initial={{ y: 60, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.6, duration: 1, ease: "easeOut" }}
-          className="mt-20 w-full max-w-5xl z-10 px-4"
+          className="mt-9 md:mt-12 w-full max-w-5xl z-10 md:px-4"
         >
-          <div className="w-full aspect-video rounded-[3rem] shadow-2xl overflow-hidden bg-white border border-[#d2d2d7]/30 group animate-float relative">
-            <img 
-              src="https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=modern+maker+education+studio+with+3D+printers+and+computers+clean+bright+minimalist+high+quality+photography+soft+natural+lighting+educational+technology+atmosphere&image_size=landscape_16_9" 
-              alt="Rayzo Cloud Workspace"
+          <div className="w-full aspect-video rounded-3xl md:rounded-[3rem] shadow-2xl overflow-hidden bg-[#f0f6fa] border border-[#d2d2d7]/30 group relative">
+            <img
+              src="/hero-gpt.png"
+              alt="睿造云创客实验室 - AI 驱动的科创教育空间"
+              width={1672}
+              height={941}
+              decoding="async"
               className="w-full h-full object-cover transition-transform duration-[2s] ease-out group-hover:scale-105"
             />
           </div>
@@ -621,7 +625,7 @@ export default function Home() {
                 className="rounded-[3rem] shadow-2xl overflow-hidden relative shimmer-border group animate-float"
               >
                 <img 
-                  src="https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+cute+3D+robot+mascot+character+on+computer+screen+elementary+school+child+happy+designing+clean+line+art+cell+shading+soft+pastel+colors+simple+clean+white+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=square_hd" 
+                  src="https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+cute+3D+robot+mascot+character+on+computer+screen+elementary+school+child+happy+designing+clean+line+art+cell+shading+soft+pastel+colors+simple+clean+white+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=square_hd" 
                   alt="Education Resources"
                   className="w-full h-full object-cover transition-transform duration-[1.4s] group-hover:scale-105"
                 />

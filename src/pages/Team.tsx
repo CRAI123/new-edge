@@ -117,7 +117,7 @@ export default function Team() {
               className="rounded-[3rem] overflow-hidden shadow-2xl shimmer-border group animate-float tilt-card"
             >
               <img 
-                src="https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+creative+workspace+studio+teenage+students+collaborating+maker+desk+laptop+3D+printer+clean+line+art+cell+shading+soft+natural+lighting+simple+light+wooden+interior+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9" 
+                src="https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+creative+workspace+studio+teenage+students+collaborating+maker+desk+laptop+3D+printer+clean+line+art+cell+shading+soft+natural+lighting+simple+light+wooden+interior+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9" 
                 alt="Workspace"
                 className="w-full h-full object-cover transition-transform duration-[1.4s] group-hover:scale-105"
               />
