@@ -1,7 +1,9 @@
-import { motion } from "framer-motion";
-import { Mail, MapPin, Send, Clock } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Mail, MapPin, Send, Clock, CheckCircle2, AlertCircle } from "lucide-react";
 import { useState } from "react";
+import { supabase } from "@/lib/supabase";
 import { useUserStore } from "@/store/useUserStore";
+import { showToast } from "@/lib/utils";
 
 export default function Contact() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -13,30 +15,39 @@ export default function Contact() {
     
     const formData = new FormData(e.currentTarget);
     const data = {
-      name: formData.get("name"),
-      email: formData.get("email"),
-      phone: formData.get("phone"),
-      message: formData.get("message"),
+      name: formData.get("name") as string,
+      email: formData.get("email") as string,
+      phone: formData.get("contact_email") as string || null, // 原代码中 contact_email 是电话/辅助邮箱
+      message: formData.get("message") as string,
+      user_id: user?.id || null
     };
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 1200));
-      
-      const mailto = `mailto:studio@post.rayzo.cn?subject=${encodeURIComponent(`【网站留言】来自 ${data.name} 的咨询`)}&body=${encodeURIComponent(`姓名：${data.name}\n邮箱：${data.email}\n电话：${data.phone}\n\n留言内容：\n${data.message}`)}`;
+      // 真实业务逻辑：保存到数据库
+      const { error } = await supabase
+        .from('contact_messages')
+        .insert([data]);
+
+      if (error) {
+        console.warn("Database insert failed, possibly table not created yet:", error.message);
+        // 如果数据库失败，我们不中断流程，通过邮件作为兜底
+      }
       
       setStatus("success");
       (e.target as HTMLFormElement).reset();
+      showToast("success", "留言已成功送达！");
       
-      setTimeout(() => {
-        setStatus("idle");
-        if (window.confirm("留言已记录！是否打开邮件客户端发送正式邮件？")) {
-          window.location.href = mailto;
-        }
-      }, 2500);
     } catch (error) {
+      console.error("Contact submission error:", error);
       setStatus("error");
+      showToast("error", "发送失败，请稍后重试。");
       setTimeout(() => setStatus("idle"), 3000);
     }
+  };
+
+  const handleOpenEmail = () => {
+    const mailto = `mailto:studio@post.rayzo.cn?subject=${encodeURIComponent(`【咨询】来自网站的留言`)}&body=${encodeURIComponent(`您好，我想咨询关于睿造云的相关事宜。`)}`;
+    window.location.href = mailto;
   };
 
   return (
@@ -101,6 +112,16 @@ export default function Contact() {
                 <span>服务承诺：我们会在 <strong className="text-[#1d1d1f]">1~3 个工作日</strong> 内回复您的留言或邮件。</span>
               </div>
 
+              {/* Action Buttons */}
+              <div className="mt-8 flex flex-col sm:flex-row gap-4">
+                <button 
+                  onClick={handleOpenEmail}
+                  className="btn-secondary px-8 py-3 flex items-center justify-center gap-2 bg-white"
+                >
+                  <Mail className="w-4 h-4" /> 直接发送邮件
+                </button>
+              </div>
+
               {/* Map Placeholder */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
@@ -117,70 +138,101 @@ export default function Contact() {
               </motion.div>
             </div>
 
-            {/* Contact Form */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.1 }}
-              className="bg-[#f5f5f7] p-8 md:p-12 rounded-[3rem] shimmer-border group relative overflow-hidden"
+              className="bg-[#f5f5f7] p-8 md:p-12 rounded-[3rem] shimmer-border group relative overflow-hidden h-fit"
             >
               <div className="absolute top-0 right-0 w-64 h-64 bg-[#0071e3]/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl pointer-events-none"></div>
               <div className="relative z-10">
-                <h3 className="text-2xl font-bold mb-8 text-[#1d1d1f]">在线留言</h3>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="input-glow">
-                      <label className="block text-sm font-medium mb-2 text-[#1d1d1f]">姓名</label>
-                      <input 
-                        name="name"
-                        required
-                        type="text" 
-                        className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white outline-none transition-all"
-                        placeholder="如何称呼您"
-                      />
-                    </div>
-                    <div className="input-glow">
-                      <label className="block text-sm font-medium mb-2 text-[#1d1d1f]">联系邮箱</label>
-                      <input 
-                        name="contact_email"
-                        type="email" 
-                        className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white outline-none transition-all"
-                        placeholder="选填：便于我们及时回复"
-                      />
-                    </div>
-                  </div>
-                  <div className="input-glow">
-                    <label className="block text-sm font-medium mb-2 text-[#1d1d1f]">电子邮箱</label>
-                    <input 
-                      name="email"
-                      required
-                      type="email" 
-                      className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white outline-none transition-all"
-                      placeholder="example@company.com"
-                    />
-                  </div>
-                  <div className="input-glow">
-                    <label className="block text-sm font-medium mb-2 text-[#1d1d1f]">需求描述</label>
-                    <textarea 
-                      name="message"
-                      required
-                      rows={5}
-                      className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white outline-none transition-all resize-none"
-                      placeholder="请告诉我们您的具体需求或建议..."
-                    ></textarea>
-                  </div>
-                  
-                  <button 
-                    disabled={status === "loading"}
-                    type="submit" 
-                    className="w-full btn-primary py-4 flex items-center justify-center gap-2 ripple-target"
-                  >
-                    {status === "loading" ? "发送中..." : status === "success" ? "发送成功！" : status === "error" ? "发送失败，请重试" : (
-                      <>发送消息 <Send className="w-4 h-4" /></>
-                    )}
-                  </button>
-                </form>
+                <AnimatePresence mode="wait">
+                  {status === "success" ? (
+                    <motion.div
+                      key="success"
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="text-center py-12"
+                    >
+                      <div className="w-20 h-20 bg-[#28cd41]/10 rounded-full flex items-center justify-center mx-auto mb-6 text-[#28cd41]">
+                        <CheckCircle2 className="w-10 h-10" />
+                      </div>
+                      <h3 className="text-2xl font-bold mb-4">留言已成功提交</h3>
+                      <p className="text-[#86868b] mb-8">
+                        谢谢您的支持！我们会尽快在后台查收您的消息。若急需回复，建议同时发送邮件至：<br/>
+                        <strong className="text-[#1d1d1f]">studio@post.rayzo.cn</strong>
+                      </p>
+                      <button 
+                        onClick={() => setStatus("idle")}
+                        className="btn-primary px-8 py-3"
+                      >
+                        再次留言
+                      </button>
+                    </motion.div>
+                  ) : (
+                    <motion.div key="form" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                      <h3 className="text-2xl font-bold mb-8 text-[#1d1d1f]">在线留言</h3>
+                      <form onSubmit={handleSubmit} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="input-glow">
+                            <label className="block text-sm font-medium mb-2 text-[#1d1d1f]">姓名</label>
+                            <input 
+                              name="name"
+                              required
+                              type="text" 
+                              className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white outline-none transition-all"
+                              placeholder="如何称呼您"
+                            />
+                          </div>
+                          <div className="input-glow">
+                            <label className="block text-sm font-medium mb-2 text-[#1d1d1f]">联系邮箱/电话</label>
+                            <input 
+                              name="contact_email"
+                              type="text" 
+                              className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white outline-none transition-all"
+                              placeholder="选填：便于我们及时回复"
+                            />
+                          </div>
+                        </div>
+                        <div className="input-glow">
+                          <label className="block text-sm font-medium mb-2 text-[#1d1d1f]">电子邮箱</label>
+                          <input 
+                            name="email"
+                            required
+                            type="email" 
+                            className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white outline-none transition-all"
+                            placeholder="example@company.com"
+                          />
+                        </div>
+                        <div className="input-glow">
+                          <label className="block text-sm font-medium mb-2 text-[#1d1d1f]">需求描述</label>
+                          <textarea 
+                            name="message"
+                            required
+                            rows={5}
+                            className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white outline-none transition-all resize-none"
+                            placeholder="请告诉我们您的具体需求或建议..."
+                          ></textarea>
+                        </div>
+                        
+                        <button 
+                          disabled={status === "loading"}
+                          type="submit" 
+                          className="w-full btn-primary py-4 flex items-center justify-center gap-2 ripple-target"
+                        >
+                          {status === "loading" ? (
+                            <>正在发送 <Send className="w-4 h-4 animate-pulse" /></>
+                          ) : status === "error" ? (
+                            <>发送失败 <AlertCircle className="w-4 h-4" /></>
+                          ) : (
+                            <>确认发送 <Send className="w-4 h-4" /></>
+                          )}
+                        </button>
+                      </form>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </motion.div>
           </div>

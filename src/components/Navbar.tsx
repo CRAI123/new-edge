@@ -49,8 +49,9 @@ export default function Navbar() {
       {/* Desktop Navigation */}
       <div className="hidden lg:flex items-center gap-8 text-[15px] font-medium text-[#1d1d1f]">
         <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">首页</Link>
-        <Link to="/printers" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">设备与工具</Link>
-        <Link to="/products" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">原创周边</Link>
+        <Link to="/printers" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">设备方案</Link>
+        <Link to="/advice" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">工具箱</Link>
+        <Link to="/products" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">周边</Link>
         <Link to="/resources" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">课件资源</Link>
         <Link to="/community" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">大神社区</Link>
         <Link to="/team" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">关于我们</Link>
@@ -186,7 +187,11 @@ export default function Navbar() {
                   <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />
                 </Link>
                 <Link to="/printers" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-[#1d1d1f]">
-                  设备与工具
+                  设备方案
+                  <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />
+                </Link>
+                <Link to="/advice" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-[#1d1d1f]">
+                  创客工具箱
                   <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />
                 </Link>
                 <Link to="/products" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-[#1d1d1f]">

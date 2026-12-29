@@ -36,14 +36,14 @@ body {
   
   .btn-primary {
     @apply px-6 py-2 rounded-full bg-[#0071e3] text-white font-medium transition-all duration-300 hover:bg-[#0077ed] active:scale-95
-           hover:shadow-[0_8px_24px_-6px_rgba(0,113,227,0.6)] hover:-translate-y-0.5
+           hover:shadow-[0_4px_16px_rgba(0,113,227,0.3)] hover:-translate-y-0.5
            relative overflow-hidden;
   }
 
   .btn-secondary {
-    @apply px-6 py-2 rounded-full border border-[#0071e3] text-[#0071e3] font-medium transition-all duration-300 
-           hover:bg-[#0071e3] hover:text-white active:scale-95
-           hover:shadow-[0_8px_24px_-6px_rgba(0,113,227,0.45)] hover:-translate-y-0.5;
+    @apply px-6 py-2 rounded-full border border-[#d2d2d7] text-[#1d1d1f] font-medium transition-all duration-300 
+           hover:bg-[#f5f5f7] hover:border-[#86868b] active:scale-95
+           hover:-translate-y-0.5;
   }
 
   .section-padding {
@@ -130,15 +130,11 @@ body {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  padding: 1.5px;
+  padding: 1px;
   background: conic-gradient(
     from 0deg,
     #0071e3 0%,
-    #00c6ff 15%,
-    #28cd41 35%,
-    #a3e635 50%,
-    #28cd41 65%,
-    #00c6ff 85%,
+    #28cd41 50%,
     #0071e3 100%
   );
   -webkit-mask:
@@ -149,9 +145,10 @@ body {
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: shimmer-ring-rotate 6s linear infinite;
+  animation: shimmer-ring-rotate 8s linear infinite;
   z-index: -1;
   pointer-events: none;
+  opacity: 0.4;
 }
 
 .shimmer-border::after {
@@ -160,17 +157,14 @@ body {
   inset: -20% -40%;
   background: linear-gradient(
     115deg,
-    transparent 30%,
-    rgba(0, 113, 227, 0.18) 45%,
-    rgba(40, 205, 65, 0.22) 50%,
-    rgba(0, 198, 255, 0.18) 55%,
-    transparent 70%
+    transparent 40%,
+    rgba(255, 255, 255, 0.2) 50%,
+    transparent 60%
   );
   transform: translateX(-60%) skewX(-20deg);
-  animation: shimmer-sweep 3.6s ease-in-out infinite;
+  animation: shimmer-sweep 4s ease-in-out infinite;
   z-index: 2;
   pointer-events: none;
-  mix-blend-mode: screen;
 }
 
 .shimmer-border > * {
@@ -217,12 +211,10 @@ body {
   padding: 2px;
   background: conic-gradient(
     from var(--angle, 0deg),
-    rgba(0, 113, 227, 0.0) 0%,
-    rgba(0, 113, 227, 0.55) 18%,
-    rgba(0, 198, 255, 0.55) 28%,
-    rgba(40, 205, 65, 0.55) 42%,
-    rgba(40, 205, 65, 0.0) 60%,
-    rgba(40, 205, 65, 0.0) 100%
+    transparent 0%,
+    rgba(0, 113, 227, 0.3) 25%,
+    rgba(40, 205, 65, 0.3) 50%,
+    transparent 75%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -232,7 +224,7 @@ body {
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: shimmer-angle 5s linear infinite;
+  animation: shimmer-angle 6s linear infinite;
   opacity: 0;
   transition: opacity 0.4s ease;
   pointer-events: none;
@@ -247,19 +239,16 @@ body {
   padding: 0;
   background: linear-gradient(
     130deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.18) 46%,
-    rgba(0, 113, 227, 0.10) 50%,
-    rgba(40, 205, 65, 0.10) 54%,
-    transparent 70%
+    transparent 45%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 55%
   );
   background-size: 200% 200%;
   transform: translateX(-60%);
-  animation: shimmer-glide 3.2s ease-in-out infinite;
+  animation: shimmer-glide 4s ease-in-out infinite;
   opacity: 0;
   transition: opacity 0.4s ease;
   pointer-events: none;
-  mix-blend-mode: screen;
   z-index: 1;
 }
 
@@ -328,17 +317,15 @@ body {
 .gradient-text-hero {
   background: linear-gradient(
     120deg,
-    #1d1d1f 0%,
-    #0071e3 25%,
-    #28cd41 50%,
-    #00c6ff 75%,
-    #1d1d1f 100%
+    #1d1d1f 20%,
+    #0071e3 50%,
+    #28cd41 80%
   );
-  background-size: 300% 100%;
+  background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: gradient-text-flow 8s ease-in-out infinite;
+  animation: gradient-text-flow 6s ease-in-out infinite;
 }
 @keyframes gradient-text-flow {
   0%, 100% { background-position: 0% 50%; }

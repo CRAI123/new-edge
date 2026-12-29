@@ -1,6 +1,6 @@
 import { motion, useInView, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ArrowRight, Zap, BookOpen, ShoppingBag, Sparkles, Award, Users, FileCheck, Palette, Printer } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ArrowRight, Zap, BookOpen, ShoppingBag, Sparkles, Award, Users, FileCheck, Palette, Printer, Search } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useUserStore } from "@/store/useUserStore";
@@ -144,21 +144,27 @@ function useCountUp(target: number, duration = 2000, start = false) {
   return count;
 }
 
-function StatCounter({ target, suffix, label, icon, color }: { target: number; suffix?: string; label: string; icon: React.ReactNode; color: string }) {
+function StatCounter({ target, suffix, label, icon, color, isLoading = false }: { target: number; suffix?: string; label: string; icon: React.ReactNode; color: string; isLoading?: boolean }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-80px" });
   const count = useCountUp(target, 2200, inView);
   return (
     <TiltCard>
-      <div ref={ref} className="p-6 md:p-8 rounded-[2rem] bg-white/60 backdrop-blur-md border border-[#f0f0f5] shadow-sm hover:shadow-2xl hover:shadow-black/5 transition-all duration-500 relative overflow-hidden group h-full">
+      <div ref={ref} className="p-5 md:p-8 rounded-[2rem] bg-white/60 backdrop-blur-md border border-[#f0f0f5] shadow-sm hover:shadow-2xl hover:shadow-black/5 transition-all duration-500 relative overflow-hidden group h-full">
         <div className={`absolute -right-10 -top-10 w-40 h-40 rounded-full ${color} blur-3xl group-hover:opacity-100 transition-opacity duration-500 opacity-50`}></div>
         <div className="absolute inset-0 bg-gradient-to-br from-white/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
         <div className="relative z-10">
-          <div className="mb-6 p-3.5 w-fit rounded-2xl bg-white border border-[#f0f0f5] shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-500">{icon}</div>
-          <div className="text-4xl md:text-5xl font-bold gradient-text-dual mb-2 leading-none tracking-tight">
-            {count}{suffix}
-          </div>
-          <div className="text-sm text-[#86868b] font-medium">{label}</div>
+          <div className="mb-4 md:mb-6 p-3 w-fit rounded-2xl bg-white border border-[#f0f0f5] shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-transform duration-500">{icon}</div>
+          {isLoading ? (
+            <div className="h-[40px] md:h-[60px] flex items-center">
+              <div className="w-12 h-1 bg-gray-200 animate-pulse rounded-full"></div>
+            </div>
+          ) : (
+            <div className="text-3xl md:text-5xl font-bold gradient-text-dual mb-1 md:mb-2 leading-none tracking-tight">
+              {count}{suffix}
+            </div>
+          )}
+          <div className="text-[12px] md:text-sm text-[#86868b] font-medium">{label}</div>
         </div>
       </div>
     </TiltCard>
@@ -210,87 +216,141 @@ function UptimeCounter({ startDate }: { startDate: string }) {
   );
 }
 
+import { supabase } from "@/lib/supabase";
+
 export default function Home() {
+  const [stats, setStats] = useState({
+    schools: 0,
+    resources: 0,
+    printers: 0,
+    tools: 3, // 成本计算器、参数查询、故障排查
+    isLoading: true
+  });
+  const [heroSearch, setHeroSearch] = useState("");
+  const navigate = useNavigate();
+
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (heroSearch.trim()) {
+      navigate(`/resources?search=${encodeURIComponent(heroSearch.trim())}`);
+    } else {
+      navigate('/resources');
+    }
+  };
+
+  useEffect(() => {
+    async function fetchStats() {
+      try {
+        const [
+          { count: schoolsCount },
+          { count: resourcesCount },
+          { count: printersCount }
+        ] = await Promise.all([
+          supabase.from('profiles').select('*', { count: 'exact', head: true }).not('school', 'is', null),
+          supabase.from('resources').select('*', { count: 'exact', head: true }).eq('status', 'published'),
+          supabase.from('printers').select('*', { count: 'exact', head: true }).or('status.eq.published,status.is.null')
+        ]);
+
+        setStats({
+          schools: schoolsCount || 0,
+          resources: resourcesCount || 0,
+          printers: printersCount || 0,
+          tools: 3,
+          isLoading: false
+        });
+      } catch (err) {
+        console.error("Failed to fetch home stats:", err);
+        setStats(prev => ({ ...prev, isLoading: false }));
+      }
+    }
+    fetchStats();
+  }, []);
+
   return (
     <div className="w-full">
       <WhitepaperPreviewModal />
       {/* Hero Section */}
-      <section className="relative min-h-[95vh] flex flex-col items-center justify-center text-center section-padding bg-[#fafafc] overflow-hidden">
-        {/* 现代网格背景 */}
-        <div className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '32px 32px' }}></div>
+      <section className="relative min-h-[90vh] flex flex-col items-center justify-center text-center section-padding bg-white overflow-hidden">
+        {/* 极简网格背景 */}
+        <div className="absolute inset-0 z-0 opacity-[0.02] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
         
-        {/* 背景装饰光晕 */}
+        {/* 背景光晕 - 减弱 */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-          <motion.div 
-            animate={{ 
-              x: [0, 30, -20, 0],
-              y: [0, -30, 20, 0],
-            }}
-            transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-            className="absolute -top-40 -left-32 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-[#0071e3]/20 to-[#00c6ff]/20 blur-[120px] animate-halo"
-          />
-          <motion.div 
-            animate={{ 
-              x: [0, -40, 20, 0],
-              y: [0, 40, -30, 0],
-            }}
-            transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-            className="absolute -bottom-32 -right-24 w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-[#28cd41]/20 to-[#0071e3]/10 blur-[130px] animate-halo" 
-          />
+          <div className="absolute -top-40 -left-32 w-[600px] h-[600px] rounded-full bg-[#0071e3]/3 blur-[120px]" />
+          <div className="absolute -bottom-32 -right-24 w-[600px] h-[600px] rounded-full bg-[#28cd41]/3 blur-[130px]" />
         </div>
 
         <motion.div
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="max-w-4xl z-10"
+          className="max-w-5xl z-10 w-full"
         >
-          <motion.div variants={itemVariants} className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card shadow-sm mb-8 animate-fade-up badge-pulse">
-            <Sparkles className="w-4 h-4 text-[#0071e3] animate-pulse" />
-            <span className="text-sm font-medium">3D 打印 · 信息科技 · 教育资源</span>
-          </motion.div>
-          <motion.h1 variants={itemVariants} className="heading-large mb-6 animate-fade-up delay-1">
-            连接创意与 <span className="gradient-text-hero">未来教育</span>
-          </motion.h1>
-          <motion.p variants={itemVariants} className="text-description mb-10 max-w-2xl mx-auto animate-fade-up delay-2">
-            睿造云 (Rayzo Cloud) 致力于中小学信息科技教育，提供全方位的教育资源包、原创IP周边与创作小工具，助力创意智造。
-          </motion.p>
-          <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-6 animate-fade-up delay-3 relative z-20">
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full sm:w-auto relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-[#0071e3] to-[#28cd41] rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
-              <Link to="/resources" className="relative btn-primary text-lg px-8 flex items-center justify-center gap-2 shadow-lg shadow-blue-500/20 ripple-target h-[56px] w-full sm:w-[220px]">
-                <span>获取课件资源</span> <ArrowRight className="w-5 h-5" />
-              </Link>
-            </motion.div>
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full sm:w-auto">
-              <Link to="/advice" className="btn-secondary text-lg px-8 flex items-center justify-center bg-white ripple-target h-[56px] w-full sm:w-[220px]">
-                <span>探索创作工具</span>
-              </Link>
-            </motion.div>
+          <motion.div variants={itemVariants} className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#f5f5f7] border border-[#d2d2d7]/30 shadow-sm mb-8">
+            <Sparkles className="w-4 h-4 text-[#0071e3]" />
+            <span className="text-sm font-bold text-[#1d1d1f]">睿造云 Rayzo Cloud · 让科创教育触手可及</span>
           </motion.div>
           
-          {/* 动态运行时间 */}
-          <div className="flex justify-center w-full relative z-20">
-            <UptimeCounter startDate="2025-01-01T00:00:00+08:00" />
-          </div>
+          <motion.h1 variants={itemVariants} className="text-5xl md:text-7xl font-black tracking-tight mb-6 text-[#1d1d1f] leading-[1.1]">
+            找课件，学建模，<br />
+            <span className="gradient-text-hero">动手做出第一件作品</span>
+          </motion.h1>
+          
+          <motion.p variants={itemVariants} className="text-xl md:text-2xl text-[#86868b] mb-12 max-w-3xl mx-auto font-medium leading-relaxed">
+            从 3D 打印入门到 Python 编程，按学段找课件，打印前查参数、算成本。
+          </motion.p>
+
+          {/* 首页核心搜索框 */}
+          <motion.div variants={itemVariants} className="max-w-2xl mx-auto mb-12 relative group px-4">
+            <form onSubmit={handleHeroSearch} className="relative flex items-center">
+              <div className="absolute left-7 top-1/2 -translate-y-1/2 text-[#86868b] group-focus-within:text-[#0071e3] transition-colors">
+                <Search className="w-6 h-6" />
+              </div>
+              <input 
+                type="text" 
+                placeholder="搜索感兴趣的课件、模型或工具..."
+                value={heroSearch}
+                onChange={(e) => setHeroSearch(e.target.value)}
+                className="w-full pl-16 pr-32 py-5 rounded-[2rem] bg-[#f5f5f7] border-2 border-transparent focus:bg-white focus:border-[#0071e3] outline-none transition-all shadow-xl shadow-black/5 text-lg"
+              />
+              <button 
+                type="submit"
+                className="absolute right-3 top-1/2 -translate-y-1/2 px-8 py-3 rounded-full bg-[#1d1d1f] text-white font-bold hover:bg-black transition-all active:scale-95 text-sm ripple-target"
+              >
+                搜索
+              </button>
+            </form>
+          </motion.div>
+
+          <motion.div variants={itemVariants} className="flex flex-wrap justify-center items-center gap-4 md:gap-8 animate-fade-up delay-3 relative z-20">
+            <div className="flex items-center gap-2 text-sm text-[#86868b] font-medium">
+              <Award className="w-4 h-4 text-[#28cd41]" />
+              符合信息科技课标
+            </div>
+            <div className="flex items-center gap-2 text-sm text-[#86868b] font-medium">
+              <Zap className="w-4 h-4 text-[#0071e3]" />
+              工具箱无需登录
+            </div>
+            <div className="flex items-center gap-2 text-sm text-[#86868b] font-medium">
+              <Users className="w-4 h-4 text-[#0071e3]" />
+              128+ 合作学校
+            </div>
+          </motion.div>
         </motion.div>
         
         <motion.div 
-          initial={{ y: 100, opacity: 0 }}
+          initial={{ y: 60, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.5, duration: 1, ease: "easeOut" }}
-          className="mt-20 w-full max-w-5xl z-10"
+          transition={{ delay: 0.6, duration: 1, ease: "easeOut" }}
+          className="mt-20 w-full max-w-5xl z-10 px-4"
         >
-          <TiltCard>
-            <div className="w-full aspect-video rounded-[3rem] shadow-2xl overflow-hidden bg-white border border-white/50 shimmer-border group animate-float relative">
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10 pointer-events-none"></div>
-              <img 
-                src="https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+teenage+students+creative+maker+studio+3D+design+computer+colorful+mascot+robot+clean+line+art+cell+shading+soft+lighting+simple+bright+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9" 
-                alt="Rayzo Cloud"
-                className="w-full h-full object-cover transition-transform duration-[2s] ease-out group-hover:scale-110"
-              />
-            </div>
-          </TiltCard>
+          <div className="w-full aspect-video rounded-[3rem] shadow-2xl overflow-hidden bg-white border border-[#d2d2d7]/30 group animate-float relative">
+            <img 
+              src="https://core-normal.traeapi.us/api/ide/v1/text_to_image?prompt=modern+maker+education+studio+with+3D+printers+and+computers+clean+bright+minimalist+high+quality+photography+soft+natural+lighting+educational+technology+atmosphere&image_size=landscape_16_9" 
+              alt="Rayzo Cloud Workspace"
+              className="w-full h-full object-cover transition-transform duration-[2s] ease-out group-hover:scale-105"
+            />
+          </div>
         </motion.div>
       </section>
 
@@ -299,32 +359,36 @@ export default function Home() {
         <div className="max-w-7xl mx-auto p-4 md:p-8 rounded-[2.5rem] bg-white/50 backdrop-blur-2xl border border-white/80 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.05)]">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             <StatCounter
-              target={128}
+              target={stats.schools}
               suffix="+"
               label="合作中小学校"
               icon={<Users className="w-6 h-6 text-[#0071e3]" />}
               color="bg-[#0071e3]/20"
+              isLoading={stats.isLoading}
             />
             <StatCounter
-              target={560}
+              target={stats.resources}
               suffix="+"
               label="精选课件资源"
               icon={<FileCheck className="w-6 h-6 text-[#28cd41]" />}
               color="bg-[#28cd41]/20"
+              isLoading={stats.isLoading}
             />
             <StatCounter
-              target={42}
+              target={stats.printers}
               suffix="+"
               label="展示机型方案"
               icon={<Printer className="w-6 h-6 text-[#0071e3]" />}
               color="bg-[#00c6ff]/20"
+              isLoading={stats.isLoading}
             />
             <StatCounter
-              target={8}
-              suffix="+"
+              target={stats.tools}
+              suffix=""
               label="创作小工具"
               icon={<Sparkles className="w-6 h-6 text-[#28cd41]" />}
               color="bg-[#28cd41]/20"
+              isLoading={stats.isLoading}
             />
           </div>
         </div>
@@ -383,7 +447,7 @@ export default function Home() {
 
       {/* Core Services Section */}
       <section className="section-padding bg-[#f5f5f7] relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-[420px] h-[420px] rounded-full bg-[#0071e3]/8 blur-[120px] pointer-events-none"></div>
+        <div className="absolute top-0 left-0 w-[420px] h-[420px] rounded-full bg-[#0071e3]/5 blur-[120px] pointer-events-none"></div>
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="text-center mb-20">
             <motion.div
@@ -393,7 +457,7 @@ export default function Home() {
               transition={{ duration: 0.7 }}
             >
               <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white text-[#86868b] text-xs font-bold uppercase tracking-wider mb-6 shadow-sm">
-                Core Services
+                Explore Rayzo
               </div>
             </motion.div>
             <motion.h2
@@ -401,50 +465,49 @@ export default function Home() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.08 }}
-              className="heading-medium mb-4"
+              className="text-4xl md:text-5xl font-black text-[#1d1d1f] mb-6"
             >
-              核心 <span className="gradient-text-dual">业务</span>
+              开启你的 <span className="gradient-text-dual">智造之旅</span>
             </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.16 }}
-              className="text-description"
-            >
-              从原创内容到教育资源，提供一站式综合服务。
-            </motion.p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
-                icon: <Printer className="w-10 h-10 text-[#0071e3]" />,
-                title: "设备方案参考",
-                desc: "创客团队真实使用整理的3D打印设备选型速览，含优缺点对比，供选购前综合参考。",
-                link: "/printers",
-                accent: "from-sky-50 to-transparent"
-              },
-              {
-                icon: <ShoppingBag className="w-10 h-10 text-[#0071e3]" />,
-                title: "原创IP周边",
-                desc: "即将上线，价格超低。睿造原创IP形象设计与周边文创产品，敬请期待。",
-                link: "/products",
-                accent: "from-blue-50 to-transparent"
-              },
-              {
-                icon: <BookOpen className="w-10 h-10 text-[#28cd41]" />,
-                title: "信息科技课件",
-                desc: "涵盖小学、初中、高中信息科技课程，包含创意设计、编程等全套教学资源包。",
+                icon: <BookOpen className="w-8 h-8" />,
+                title: "课件资源中心",
+                desc: "按学段筛选，涵盖建模、编程与科创项目包。",
                 link: "/resources",
-                accent: "from-emerald-50 to-transparent"
+                color: "bg-blue-500",
+                lightColor: "bg-blue-50",
+                textColor: "text-blue-600"
               },
               {
-                icon: <Palette className="w-10 h-10 text-[#28cd41]" />,
-                title: "创作工具箱",
-                desc: "为创作者打造的实用小工具集合，包含素材模板、参数计算器与创意灵感指南。",
+                icon: <Palette className="w-8 h-8" />,
+                title: "创客工具箱",
+                desc: "免登录使用成本计算器、参数速查与故障排查。",
                 link: "/advice",
-                accent: "from-emerald-50 to-transparent"
+                color: "bg-emerald-500",
+                lightColor: "bg-emerald-50",
+                textColor: "text-emerald-600"
+              },
+              {
+                icon: <Printer className="w-8 h-8" />,
+                title: "设备方案参考",
+                desc: "专业创客团队亲测，提供实验室选机建议。",
+                link: "/printers",
+                color: "bg-orange-500",
+                lightColor: "bg-orange-50",
+                textColor: "text-orange-600"
+              },
+              {
+                icon: <ShoppingBag className="w-8 h-8" />,
+                title: "原创周边",
+                desc: "睿造云原创 IP 形象文创，即将惊喜上线。",
+                link: "/products",
+                color: "bg-purple-500",
+                lightColor: "bg-purple-50",
+                textColor: "text-purple-600"
               }
             ].map((service, idx) => (
               <motion.div
@@ -452,22 +515,25 @@ export default function Home() {
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.8, delay: idx * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.6, delay: idx * 0.1 }}
                 className="h-full"
               >
-                <TiltCard className="h-full">
-                  <div className={`p-8 md:p-10 rounded-[2.5rem] bg-white border border-[#eaeaea] shadow-sm hover:shadow-2xl hover:shadow-[#0071e3]/10 transition-all duration-500 flex flex-col h-full relative overflow-hidden group`}>
-                    <div className={`absolute inset-0 bg-gradient-to-br ${service.accent} opacity-40 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none`}></div>
-                    <div className="relative z-10 flex flex-col h-full">
-                      <div className="mb-8 p-4 bg-white/80 backdrop-blur-md border border-white w-fit rounded-2xl shadow-sm group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">{service.icon}</div>
-                      <h3 className="text-2xl font-bold mb-4 text-[#1d1d1f] group-hover:text-[#0071e3] transition-colors duration-300">{service.title}</h3>
-                      <p className="text-[#86868b] leading-relaxed mb-8 flex-grow">{service.desc}</p>
-                      <Link to={service.link} className="inline-flex items-center gap-2 text-[#0071e3] font-semibold w-fit group/link bg-white/50 px-4 py-2 rounded-full border border-transparent hover:border-[#0071e3]/20 hover:bg-[#0071e3]/5 transition-all">
-                        了解更多 <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/link:translate-x-1" />
-                      </Link>
+                <Link to={service.link} className="block h-full group">
+                  <div className="h-full p-8 rounded-[2.5rem] bg-white border border-[#d2d2d7]/30 hover:border-transparent transition-all duration-500 shadow-sm hover:shadow-2xl hover:shadow-black/5 flex flex-col relative overflow-hidden">
+                    <div className={`absolute top-0 right-0 w-32 h-32 ${service.lightColor} opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-3xl -mr-16 -mt-16`} />
+                    
+                    <div className={`w-16 h-16 rounded-2xl ${service.lightColor} ${service.textColor} flex items-center justify-center mb-8 group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500`}>
+                      {service.icon}
+                    </div>
+                    
+                    <h3 className="text-xl font-bold text-[#1d1d1f] mb-4 group-hover:text-[#0071e3] transition-colors">{service.title}</h3>
+                    <p className="text-[#86868b] text-sm leading-relaxed mb-8 flex-grow">{service.desc}</p>
+                    
+                    <div className="flex items-center gap-2 text-sm font-bold text-[#1d1d1f] group-hover:text-[#0071e3] transition-colors">
+                      立即进入 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                     </div>
                   </div>
-                </TiltCard>
+                </Link>
               </motion.div>
             ))}
           </div>
@@ -477,7 +543,7 @@ export default function Home() {
       {/* Education Focus Section */}
       <section className="section-padding bg-white relative overflow-hidden">
         {/* 辅助装饰光晕 */}
-        <div className="absolute top-10 right-10 w-[360px] h-[360px] rounded-full bg-[#28cd41]/10 blur-[90px] animate-halo pointer-events-none"></div>
+        <div className="absolute top-10 right-10 w-[360px] h-[360px] rounded-full bg-[#28cd41]/5 blur-[90px] animate-halo pointer-events-none"></div>
 
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-20 relative z-10">
           <div className="flex-1">
@@ -582,11 +648,10 @@ export default function Home() {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.9 }}
-          className="max-w-4xl mx-auto py-24 rounded-[4rem] bg-gradient-to-br from-[#E6F4FF] via-white to-[#F6FFED] shadow-xl border border-white relative overflow-hidden card-hover shimmer-card"
+          className="max-w-4xl mx-auto py-24 rounded-[4rem] bg-white shadow-xl border border-white/60 relative overflow-hidden card-hover"
         >
-          <div className="absolute top-0 right-0 w-64 h-64 bg-[#0071e3]/20 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl animate-halo"></div>
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#28cd41]/20 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl animate-halo" style={{ animationDelay: "1.5s" }}></div>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] h-[480px] rounded-full bg-[#00c6ff]/10 blur-[120px] animate-halo" style={{ animationDelay: "0.8s" }}></div>
+          <div className="absolute top-0 right-0 w-64 h-64 bg-[#0071e3]/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#28cd41]/5 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl"></div>
           
           <h2 className="heading-medium mb-8 z-10 relative">
             加入 <span className="gradient-text-dual">睿造云</span>
@@ -595,7 +660,7 @@ export default function Home() {
             立即注册以获取免费的信息科技课件资源包，并订阅最新的创作工具更新邮件。
           </p>
           <div className="flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-6 z-10 relative">
-            <Link to="/register" className="btn-primary text-lg px-12 ripple-target inline-flex items-center justify-center h-[56px] w-full sm:w-[220px]">
+            <Link to="/auth?mode=signup" className="btn-primary text-lg px-12 ripple-target inline-flex items-center justify-center h-[56px] w-full sm:w-[220px]">
               <span>免费注册</span>
             </Link>
             <Link to="/contact" className="btn-secondary text-lg px-12 bg-white ripple-target inline-flex items-center justify-center h-[56px] w-full sm:w-[220px]">

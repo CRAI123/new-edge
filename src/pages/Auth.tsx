@@ -130,9 +130,14 @@ export default function Auth() {
     const callbackUrl = urlParams.get('callback');
 
     if (callbackUrl) {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session?.access_token) {
-        window.location.href = `${callbackUrl}?token=${session.access_token}`;
+      if (callbackUrl.startsWith('http')) {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.access_token) {
+          window.location.href = `${callbackUrl}${callbackUrl.includes('?') ? '&' : '?'}token=${session.access_token}`;
+          return;
+        }
+      } else {
+        navigate(callbackUrl);
         return;
       }
     }

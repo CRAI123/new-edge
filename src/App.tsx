@@ -7,6 +7,7 @@ import LineAnimationBackground from "@/components/LineAnimationBackground";
 import CookieBanner from "@/components/CookieBanner";
 import ToastViewport from "@/components/ToastViewport";
 import ForcePasswordChangeModal from "@/components/ForcePasswordChangeModal";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import Home from "@/pages/Home";
 import { supabase } from "@/lib/supabase";
 import { useUserStore } from "@/store/useUserStore";
@@ -18,6 +19,7 @@ const Team = lazy(() => import("@/pages/Team"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const Resources = lazy(() => import("@/pages/Resources"));
 const Printers = lazy(() => import("@/pages/Printers"));
+const Advice = lazy(() => import("@/pages/Advice"));
 const Auth = lazy(() => import("@/pages/Auth"));
 const Privacy = lazy(() => import("@/pages/Privacy"));
 const Terms = lazy(() => import("@/pages/Terms"));
@@ -74,6 +76,7 @@ function AnimatedRoutes() {
         <Route path="/products" element={<motion.div {...pageTransition}><Products /></motion.div>} />
         <Route path="/resources" element={<motion.div {...pageTransition}><Resources /></motion.div>} />
         <Route path="/printers" element={<motion.div {...pageTransition}><Printers /></motion.div>} />
+        <Route path="/advice" element={<motion.div {...pageTransition}><Advice /></motion.div>} />
         <Route path="/team" element={<motion.div {...pageTransition}><Team /></motion.div>} />
         <Route path="/contact" element={<motion.div {...pageTransition}><Contact /></motion.div>} />
         <Route path="/auth" element={<motion.div {...pageTransition}><Auth /></motion.div>} />
@@ -129,9 +132,10 @@ export default function App() {
       dot.style.left = x + "px";
       dot.style.top = y + "px";
       dot.className = "ripple-dot";
+      dot.style.background = "rgba(0, 113, 227, 0.35)"; // Slightly stronger
 
       rippleTarget.appendChild(dot);
-      setTimeout(() => dot.remove(), 700);
+      setTimeout(() => dot.remove(), 600); // Slightly faster removal for snapiness
     };
 
     document.addEventListener("click", handleRippleClick);
@@ -272,9 +276,11 @@ export default function App() {
 
         <div className="relative z-10 flex flex-col min-h-screen pt-[calc(6rem+60px)] md:pt-[calc(8rem+60px)]">
           <main className="flex-1 w-full relative">
-            <Suspense fallback={<PageSkeleton />}>
-              <AnimatedRoutes />
-            </Suspense>
+            <ErrorBoundary>
+              <Suspense fallback={<PageSkeleton />}>
+                <AnimatedRoutes />
+              </Suspense>
+            </ErrorBoundary>
           </main>
           <Footer />
           <CookieBanner />

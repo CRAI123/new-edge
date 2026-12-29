@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link, useNavigate } from "react-router-dom";
 import DocViewer, { DocViewerRenderers } from "@cyntler/react-doc-viewer";
 import { Download, FileText, Video, MessageSquare, Lock, X, BookOpen, GraduationCap, Lightbulb, Wrench, Eye, Loader2, AlertCircle, RefreshCw, Box, Folder, ChevronDown, ChevronRight, ShieldCheck } from "lucide-react";
 import { useUserStore } from "@/store/useUserStore";
@@ -41,6 +42,7 @@ const CATEGORY_KEY_MAP: Record<string, string[]> = {
 };
 
 export default function Resources() {
+  const navigate = useNavigate();
   const { user, updateStats } = useUserStore();
   const [showQRModal, setShowQRModal] = useState(false);
   const [previewItem, setPreviewItem] = useState<ResourceItem | null>(null);
@@ -54,6 +56,10 @@ export default function Resources() {
   const [showCaptchaModal, setShowCaptchaModal] = useState<{ isOpen: boolean, action: 'download' | 'preview', item: ResourceItem | null }>({ isOpen: false, action: 'download', item: null });
   const [folders, setFolders] = useState<FolderItem[]>([]);
   const [expandedFolders, setExpandedFolders] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [gradeFilter, setGradeFilter] = useState<string>("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -102,6 +108,34 @@ export default function Resources() {
     fetchFolders();
   }, [updateStats]);
 
+  // Handle callback actions (preview/download) after login
+  useEffect(() => {
+    if (user && !isLoading && categories.some(cat => cat.items.length > 0)) {
+      const params = new URLSearchParams(window.location.search);
+      const action = params.get('action');
+      const id = params.get('id');
+      
+      if (action && id) {
+        // Find the item in categories
+        let targetItem: ResourceItem | undefined;
+        for (const cat of categories) {
+          targetItem = cat.items.find(i => i.id.toString() === id);
+          if (targetItem) break;
+        }
+
+        if (targetItem) {
+          if (action === 'preview') {
+            executePreview(targetItem);
+          } else if (action === 'download') {
+            executeDownload(targetItem);
+          }
+          // Clear params to avoid repeating the action on refresh
+          navigate(window.location.pathname, { replace: true });
+        }
+      }
+    }
+  }, [user, isLoading, categories, navigate]);
+
   const fetchFolders = async () => {
     try {
       const { data, error } = await supabase
@@ -120,6 +154,7 @@ export default function Resources() {
   };
 
   const fetchResources = async () => {
+    setIsLoading(true);
     try {
       const { data, error } = await supabase
         .from('resources')
@@ -130,7 +165,6 @@ export default function Resources() {
       if (error) throw error;
 
       if (data) {
-        console.log("获取到云端资源数据:", data);
         const publishedOnly = data.filter(r => (r.status || 'published') === 'published');
         setCategories(prevCategories => {
           return prevCategories.map(cat => {
@@ -148,12 +182,15 @@ export default function Resources() {
       }
     } catch (err: any) {
       console.error('Error fetching resources:', err.message);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handleDownloadClick = (item: ResourceItem) => {
     if (!user) {
       showToast("info", "请先登录后再下载课件资源。");
+      navigate(`/auth?mode=login&callback=${encodeURIComponent(window.location.pathname + '?action=download&id=' + item.id)}`);
       return;
     }
     if (!turnstileToken) {
@@ -190,12 +227,6 @@ export default function Resources() {
         if (event.lengthComputable) {
           const percentComplete = Math.round((event.loaded / event.total) * 100);
           setDownloadProgress({ id: item.id, progress: percentComplete });
-        } else {
-          // 如果服务器没返回 Content-Length，做一个假进度条动画
-          setDownloadProgress(prev => ({ 
-            id: item.id, 
-            progress: Math.min((prev?.progress || 0) + 10, 90) 
-          }));
         }
       };
 
@@ -248,6 +279,7 @@ export default function Resources() {
   const handlePreviewClick = (item: ResourceItem) => {
     if (!user) {
       showToast("info", "请先登录后再预览课件资源。");
+      navigate(`/auth?mode=login&callback=${encodeURIComponent(window.location.pathname + '?action=preview&id=' + item.id)}`);
       return;
     }
     if (!turnstileToken) {
@@ -293,9 +325,30 @@ export default function Resources() {
     return fileUrl;
   };
 
-  const visibleCategories = activeCategory
-    ? categories.filter(c => c.key === activeCategory)
-    : categories;
+  const filteredCategories = useMemo(() => {
+    let result = categories;
+
+    // 1. Grade Filter (if activeCategory is set)
+    if (activeCategory) {
+      result = result.filter(c => c.key === activeCategory);
+    }
+
+    // 2. Search and Type Filter within items
+    return result.map(cat => ({
+      ...cat,
+      items: cat.items.filter(item => {
+        const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesType = typeFilter === 'all' || item.file_type.toLowerCase().includes(typeFilter.toLowerCase());
+        return matchesSearch && matchesType;
+      })
+    })).filter(cat => {
+      // If searching or type filtering, only show categories that have items
+      if (searchTerm || typeFilter !== 'all') {
+        return cat.items.length > 0;
+      }
+      return true;
+    });
+  }, [categories, activeCategory, searchTerm, typeFilter]);
 
   const toggleFolderExpansion = (folderId: string) => {
     setExpandedFolders(prev => 
@@ -304,6 +357,20 @@ export default function Resources() {
         : [...prev, folderId]
     );
   };
+
+  const ResourceSkeleton = () => (
+    <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100 flex flex-col animate-pulse">
+      <div className="aspect-square w-full bg-gray-200" />
+      <div className="p-5 space-y-3">
+        <div className="h-4 bg-gray-200 rounded w-3/4" />
+        <div className="h-4 bg-gray-200 rounded w-1/2" />
+        <div className="flex justify-between items-center pt-2">
+          <div className="h-6 bg-gray-200 rounded w-12" />
+          <div className="h-9 w-9 bg-gray-200 rounded-full" />
+        </div>
+      </div>
+    </div>
+  );
 
   const renderResourceCard = (item: ResourceItem) => {
     const isLocked = !user;
@@ -439,149 +506,200 @@ export default function Resources() {
             </p>
           </motion.div>
 
-          {/* Category Quick Filter Tabs */}
+          {/* Category Quick Filter Tabs & Search */}
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="mb-16"
+            className="mb-16 space-y-8"
           >
-            <div className="flex flex-wrap items-center justify-center gap-3 p-2 rounded-[2rem] bg-[#f5f5f7] border border-[#d2d2d7]/40 mx-auto w-fit shimmer-card">
-              <button
-                onClick={() => setActiveCategory(null)}
-                className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 flex items-center gap-2 ${
-                  activeCategory === null
-                    ? "bg-[#1d1d1f] text-white shadow-lg shadow-black/10"
-                    : "text-[#86868b] hover:text-[#1d1d1f] hover:bg-white"
-                }`}
-              >
-                全部
-              </button>
-              {categories.map((cat) => (
+            <div className="flex flex-col lg:flex-row items-center justify-between gap-6 max-w-6xl mx-auto">
+              {/* Grade Filters */}
+              <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-2xl bg-[#f5f5f7] border border-[#d2d2d7]/40 w-fit">
                 <button
-                  key={cat.key}
-                  onClick={() => setActiveCategory(cat.key === activeCategory ? null : cat.key)}
-                  className={`px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 flex items-center gap-2 ${
-                    activeCategory === cat.key
-                      ? "bg-[#1d1d1f] text-white shadow-lg shadow-black/10"
-                      : "text-[#86868b] hover:text-[#1d1d1f] hover:bg-white"
+                  onClick={() => setActiveCategory(null)}
+                  className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-300 ${
+                    activeCategory === null
+                      ? "bg-white text-[#0071e3] shadow-sm"
+                      : "text-[#86868b] hover:text-[#1d1d1f]"
                   }`}
                 >
-                  <span className="w-4 h-4">{cat.icon}</span>
-                  {cat.title}
-                  <span className={`ml-1 text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                    activeCategory === cat.key
-                      ? "bg-white/20 text-white"
-                      : "bg-white text-[#86868b]"
-                  }`}>
-                    {cat.items.length}
-                  </span>
+                  全部学段
                 </button>
-              ))}
+                {categories.map((cat) => (
+                  <button
+                    key={cat.key}
+                    onClick={() => setActiveCategory(cat.key === activeCategory ? null : cat.key)}
+                    className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2 ${
+                      activeCategory === cat.key
+                        ? "bg-white text-[#0071e3] shadow-sm"
+                        : "text-[#86868b] hover:text-[#1d1d1f]"
+                    }`}
+                  >
+                    {cat.title}
+                  </button>
+                ))}
+              </div>
+
+              {/* Search Bar */}
+              <div className="relative w-full max-w-md group">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#86868b] group-focus-within:text-[#0071e3] transition-colors" />
+                <input 
+                  type="text" 
+                  placeholder="搜索课件资源标题..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-12 pr-4 py-3 rounded-2xl bg-[#f5f5f7] border-2 border-transparent focus:bg-white focus:border-[#0071e3] outline-none transition-all shadow-sm"
+                />
+              </div>
+
+              {/* Type Filters */}
+              <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-[#f5f5f7] border border-[#d2d2d7]/40 w-fit">
+                {[
+                  { label: '全部', value: 'all', icon: <Folder className="w-4 h-4" /> },
+                  { label: 'PPT', value: 'ppt', icon: <FileText className="w-4 h-4" /> },
+                  { label: '模型', value: 'stl', icon: <Box className="w-4 h-4" /> },
+                  { label: '视频', value: 'mp4', icon: <Video className="w-4 h-4" /> },
+                ].map((t) => (
+                  <button
+                    key={t.value}
+                    onClick={() => setTypeFilter(t.value)}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+                      typeFilter === t.value
+                        ? "bg-white text-[#0071e3] shadow-sm"
+                        : "text-[#86868b] hover:text-[#1d1d1f]"
+                    }`}
+                  >
+                    {t.icon}
+                    {t.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </motion.div>
 
           <div className="space-y-20">
-            {visibleCategories.map((category, idx) => (
-              <div key={category.key} id={`cat-${category.key}`} className="scroll-mt-32">
-                <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
-                  <div className="flex items-start gap-4">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0071e3]/10 to-[#28cd41]/10 border border-[#0071e3]/10 flex items-center justify-center text-[#0071e3] shrink-0 shimmer-card">
-                      {category.icon}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-3 mb-2">
-                        <h2 className="text-3xl font-bold">{category.title}</h2>
-                        <span className="text-xs px-3 py-1 rounded-full bg-[#0071e3]/10 text-[#0071e3] font-bold border border-[#0071e3]/10">
-                          {category.items.length} 个资源
-                        </span>
-                      </div>
-                      <p className="text-[#86868b]">{category.description}</p>
-                    </div>
-                  </div>
-                </div>
-                
-                {category.items.length > 0 ? (
-                  <div className="space-y-8">
-                    {/* Render folders first */}
-                    {folders.map(folder => {
-                      const folderItems = category.items.filter(item => item.folder_id === folder.id);
-                      if (folderItems.length === 0) return null;
-                      
-                      const isExpanded = expandedFolders.includes(folder.id);
-
-                      return (
-                        <div key={folder.id} className="relative bg-[#fcfcfd] rounded-3xl border border-[#0071e3]/20 overflow-hidden shadow-[0_0_20px_rgba(0,113,227,0.1)] hover:shadow-[0_0_30px_rgba(0,113,227,0.2)] hover:border-[#0071e3]/40 transition-all duration-300 group/folder">
-                          {/* 顶部流光渐变线 */}
-                          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0071e3] via-[#32d74b] to-[#0071e3] opacity-70 group-hover/folder:opacity-100 transition-opacity duration-300"></div>
-                          
-                          <div 
-                            className="px-6 py-5 flex items-center justify-between cursor-pointer hover:bg-blue-50/50 transition-colors relative z-10"
-                            onClick={() => toggleFolderExpansion(folder.id)}
-                          >
-                            <div className="flex items-center gap-4">
-                              <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#0071e3] flex items-center justify-center">
-                                <Folder className="w-5 h-5" />
-                              </div>
-                              <div>
-                                <h3 className="text-lg font-bold text-[#1d1d1f]">{folder.name}</h3>
-                                <p className="text-xs text-[#86868b]">{folderItems.length} 个资源</p>
-                              </div>
-                            </div>
-                            <button className="text-gray-400 hover:text-gray-600 transition-colors">
-                              {isExpanded ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
-                            </button>
-                          </div>
-                          
-                          {isExpanded && (
-                            <div className="p-6 pt-0 border-t border-gray-100 mt-4">
-                              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-6">
-                                {folderItems.map(item => renderResourceCard(item))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-
-                    {/* Render unassigned resources */}
-                    {(() => {
-                      const unassignedItems = category.items.filter(item => !item.folder_id);
-                      if (unassignedItems.length === 0) return null;
-
-                      // If there are folders, wrap unassigned items in a generic container or just list them
-                      // We'll just list them directly in the grid below folders for simplicity on the user facing page
-                      // or put them in an "Other Resources" block if there are folders.
-                      const hasFoldersWithItems = folders.some(f => category.items.some(i => i.folder_id === f.id));
-                      
-                      if (hasFoldersWithItems) {
-                         return (
-                            <div className="mt-8">
-                               <h3 className="text-lg font-bold text-[#1d1d1f] mb-6 flex items-center gap-2">
-                                  <FileText className="w-5 h-5 text-gray-400" /> 
-                                  其他资源
-                               </h3>
-                               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                                  {unassignedItems.map(item => renderResourceCard(item))}
-                               </div>
-                            </div>
-                         )
-                      }
-
-                      return (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                          {unassignedItems.map(item => renderResourceCard(item))}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                ) : (
-                  <div className="py-16 text-center rounded-3xl bg-[#f5f5f7] border border-dashed border-[#d2d2d7] shimmer-card">
-                    <p className="text-[#86868b]">该分类下暂无资源，敬请期待后续更新</p>
-                  </div>
-                )}
+            {isLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {[...Array(8)].map((_, i) => <ResourceSkeleton key={i} />)}
               </div>
-            ))}
+            ) : filteredCategories.length > 0 ? (
+              filteredCategories.map((category, idx) => (
+                <div key={category.key} id={`cat-${category.key}`} className="scroll-mt-32">
+                  <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                    <div className="flex items-start gap-4">
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0071e3]/10 to-[#28cd41]/10 border border-[#0071e3]/10 flex items-center justify-center text-[#0071e3] shrink-0 shimmer-card">
+                        {category.icon}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-3 mb-2">
+                          <h2 className="text-3xl font-bold">{category.title}</h2>
+                          <span className="text-xs px-3 py-1 rounded-full bg-[#0071e3]/10 text-[#0071e3] font-bold border border-[#0071e3]/10">
+                            {category.items.length} 个资源
+                          </span>
+                        </div>
+                        <p className="text-[#86868b]">{category.description}</p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {category.items.length > 0 ? (
+                    <div className="space-y-8">
+                      {/* Render folders first */}
+                      {folders.map(folder => {
+                        const folderItems = category.items.filter(item => item.folder_id === folder.id);
+                        if (folderItems.length === 0) return null;
+                        
+                        const isExpanded = expandedFolders.includes(folder.id);
+
+                        return (
+                          <div key={folder.id} className="relative bg-[#fcfcfd] rounded-3xl border border-[#0071e3]/20 overflow-hidden shadow-[0_0_20px_rgba(0,113,227,0.1)] hover:shadow-[0_0_30px_rgba(0,113,227,0.2)] hover:border-[#0071e3]/40 transition-all duration-300 group/folder">
+                            {/* 顶部流光渐变线 */}
+                            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#0071e3] via-[#32d74b] to-[#0071e3] opacity-70 group-hover/folder:opacity-100 transition-opacity duration-300"></div>
+                            
+                            <div 
+                              className="px-6 py-5 flex items-center justify-between cursor-pointer hover:bg-blue-50/50 transition-colors relative z-10"
+                              onClick={() => toggleFolderExpansion(folder.id)}
+                            >
+                              <div className="flex items-center gap-4">
+                                <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#0071e3] flex items-center justify-center">
+                                  <Folder className="w-5 h-5" />
+                                </div>
+                                <div>
+                                  <h3 className="text-lg font-bold text-[#1d1d1f]">{folder.name}</h3>
+                                  <p className="text-xs text-[#86868b]">{folderItems.length} 个资源</p>
+                                </div>
+                              </div>
+                              <button className="text-gray-400 hover:text-gray-600 transition-colors">
+                                {isExpanded ? <ChevronDown className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
+                              </button>
+                            </div>
+                            
+                            {isExpanded && (
+                              <div className="p-6 pt-0 border-t border-gray-100 mt-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-6">
+                                  {folderItems.map(item => renderResourceCard(item))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+
+                      {/* Render unassigned resources */}
+                      {(() => {
+                        const unassignedItems = category.items.filter(item => !item.folder_id);
+                        if (unassignedItems.length === 0) return null;
+
+                        const hasFoldersWithItems = folders.some(f => category.items.some(i => i.folder_id === f.id));
+                        
+                        if (hasFoldersWithItems) {
+                           return (
+                              <div className="mt-8">
+                                 <h3 className="text-lg font-bold text-[#1d1d1f] mb-6 flex items-center gap-2">
+                                    <FileText className="w-5 h-5 text-gray-400" /> 
+                                    其他资源
+                                 </h3>
+                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                                    {unassignedItems.map(item => renderResourceCard(item))}
+                                 </div>
+                              </div>
+                           )
+                        }
+
+                        return (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            {unassignedItems.map(item => renderResourceCard(item))}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  ) : (
+                    <div className="py-16 text-center rounded-3xl bg-[#f5f5f7] border border-dashed border-[#d2d2d7] shimmer-card">
+                      <p className="text-[#86868b]">未找到匹配的资源，请尝试其他关键词或分类</p>
+                    </div>
+                  )}
+                </div>
+              ))
+            ) : (
+              <div className="py-24 text-center rounded-[3rem] bg-[#f5f5f7] border border-dashed border-[#d2d2d7]">
+                <div className="w-20 h-20 rounded-full bg-white flex items-center justify-center mx-auto mb-6 shadow-sm">
+                  <Search className="w-10 h-10 text-gray-300" />
+                </div>
+                <h3 className="text-xl font-bold text-[#1d1d1f] mb-2">未找到匹配资源</h3>
+                <p className="text-[#86868b]">试试其他搜索关键词，或重置筛选条件</p>
+                <button 
+                  onClick={() => {
+                    setSearchTerm("");
+                    setActiveCategory(null);
+                    setTypeFilter("all");
+                  }}
+                  className="mt-8 px-8 py-3 rounded-full bg-[#1d1d1f] text-white font-bold hover:bg-black transition-all"
+                >
+                  重置所有筛选
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
