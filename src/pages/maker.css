@@ -1,0 +1,103 @@
+.maker {
+  --ink:#162c48;
+  --quiet:#596d86;
+  --blue:#1063cf;
+  position:relative;
+  margin-top:0;
+  color:var(--ink);
+  background:linear-gradient(130deg,#f0f6ff 0%,#f4f8fd 47%,#edf8f5 100%);
+  min-height:80vh;
+  padding:32px 28px 78px;
+}
+.mk-wrap {max-width:1120px; margin:auto}
+.mk-line,.mk-head,.mk-meta,.mk-tabs,.mk-actions,.maker h1,.maker button,.mk-values,.mk-more,.mk-login button,.mk-related a {display:flex;align-items:center;gap:8px}
+.mk-line,.mk-head {justify-content:space-between}
+.mk-head {margin-bottom:22px;gap:20px}
+.maker h1 {font-size:clamp(25px,3vw,33px);font-weight:750;letter-spacing:-.04em;gap:12px;line-height:1.3}
+.maker h1 svg {color:var(--blue)}
+.mk-head p,.mk-summary,.mk-paper li p {color:var(--quiet);font-size:14px;line-height:1.75;margin-top:6px}
+.mk-tabs {background:#e3ebf5;border:1px solid #dce6f1;padding:5px;border-radius:16px;gap:4px}
+.maker button {justify-content:center;font-size:14px;font-weight:600;transition:background .16s,color .16s}
+.maker button:disabled {opacity:.6;cursor:not-allowed}
+.mk-tabs button {color:#415a77;padding:12px 19px;border-radius:11px;min-height:44px}
+.mk-tabs button[aria-pressed=true] {background:white;color:var(--blue);box-shadow:0 2px 5px #0a44751a}
+.mk-grid[hidden] {display:none}
+.mk-grid {display:grid;grid-template-columns:minmax(0, .86fr) minmax(0,1.25fr);gap:22px;align-items:start}
+.mk-panel {background:white;border:1px solid #dfe8f2;box-shadow:0 6px 26px #233e6708;border-radius:24px;padding:26px 28px;min-width:0}
+.mk-panel h2 {font-size:20px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.mk-input .mk-quiet,.mk-actions button {color:var(--quiet);font-size:13px;padding:7px 5px;font-weight:500}
+.mk-input .mk-quiet:hover,.mk-actions button:hover,.mk-tabs button:hover {color:#065bb8}
+.mk-input form,.mk-input label {display:flex;flex-direction:column;min-width:0}
+.mk-input form {gap:16px;margin-top:18px}
+.mk-input label {display:block;font-weight:600;font-size:14px;color:#2e445e}
+.mk-two {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mk-number {display:block;position:relative}
+.mk-number small {position:absolute;top:50%;right:11px;transform:translateY(-50%);pointer-events:none}
+.mk-grid small {font-size:12px;line-height:1.65;font-weight:400;color:var(--quiet)}
+.mk-input label>small {margin-left:6px}
+.mk-input input,.mk-input textarea,.mk-input select {
+  width:100%;font-size:15px;min-height:46px;line-height:1.5;display:block;color:var(--ink);font-weight:450;
+  margin-top:7px;border:1px solid #d9e3ef;background:#f8fafe;border-radius:11px;padding:10px 12px;
+}
+.mk-input textarea {resize:vertical;min-height:87px}
+.mk-input .mk-number input {padding-right:53px}
+.mk-input textarea::placeholder,.mk-input input::placeholder {color:#70839d}
+.maker :is(button,a,select,input,textarea):focus-visible {outline:3px solid #86baf6;outline-offset:2px}
+.mk-input .mk-primary {border-radius:13px;background:#0767d7;color:white;min-height:50px;font-size:16px;box-shadow:0 5px 12px #0f61bd1a}
+.mk-input .mk-primary:hover {background:#0455b8}
+.mk-input .mk-jump {display:none}
+.mk-input .mk-note {display:block;margin-top:-13px}
+.mk-login,.mk-error,.mk-safety {border-radius:12px;padding:11px 14px;line-height:1.65;background:#eef6ff;color:#245892;font-size:13px}
+.mk-login button {margin-top:6px;color:#005ac1}
+.mk-error,.mk-safety {background:#fff6e7;color:#85511a}
+.mk-safety {display:flex;align-items:flex-start;gap:8px}
+.mk-safety svg {flex:none;margin-top:3px}
+.mk-paper {position:relative;overflow:hidden;scroll-margin-top:120px;overflow-wrap:anywhere}
+.mk-paper::before {content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#2477e0,#22a89a)}
+.mk-meta {font-size:13px;font-weight:600;color:var(--quiet)}
+.mk-meta span,.mk-values span,.mk-paper h3 small {background:#eef5ff;color:#1b5faa;font-size:12px;font-weight:600;padding:4px 9px;border-radius:8px;white-space:nowrap}
+.mk-meta .mk-live,.mk-values-cost span:last-child {background:#e4f6ef;color:#087352}
+.mk-paper h2 {margin:18px 0 10px;font-size:23px;letter-spacing:-.02em}
+.mk-values {flex-wrap:wrap;margin-bottom:12px}
+.mk-values-cost span {font-size:14px;padding:7px 10px}
+.mk-paper ol {margin:17px 0 14px;border-top:1px solid #e6edf4}
+.mk-paper li {display:flex;align-items:flex-start;gap:16px;padding:17px 0;border-bottom:1px solid #e6edf4}
+.mk-paper li h3 {display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:16px;font-weight:650;line-height:1.5}
+.mk-index,.mk-tick {flex:none;background:#edf5ff;color:var(--blue);height:32px;width:32px;display:grid;place-items:center;border-radius:10px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.mk-tick {border:1px solid #c7dcf8}
+.mk-done .mk-tick {background:#10765d;color:white;border-color:#10765d}
+.mk-done h3 {color:#10765d}
+.mk-paper h3 small {font-size:11px;padding:2px 7px;background:#f1f5f9;color:#53708d}
+.mk-paper li p {margin-top:4px}
+.mk-related,.mk-more {margin-top:18px;font-size:14px}
+.mk-related a,.mk-more {color:#1261bc;font-weight:550}
+.mk-related>a {margin-top:10px;padding:8px 10px;background:#f3f8fe;border-radius:8px}
+.mk-related svg {flex:none}
+.mk-related small {display:block;margin-top:6px}
+@media(max-width: 950px){
+  .mk-wrap .mk-panel {padding:22px 20px}
+  .mk-grid {gap:16px}
+  .mk-tabs button {padding:9px 11px}
+  .mk-head {flex-wrap:wrap}
+}
+@media(max-width: 850px){
+  .maker {padding:20px 16px 48px}
+  .mk-grid {grid-template-columns:minmax(0,1fr)}
+  .mk-head {display:block;margin-bottom:15px}
+  .mk-tabs {margin-top:16px;justify-content:space-between}
+  .mk-tabs button {flex:1;white-space:nowrap;padding:8px 3px;gap:5px;font-size:13px}
+  .mk-input .mk-jump {display:flex;color:var(--blue);min-height:34px;margin:-8px 0}
+  .mk-input :is(select,input,textarea) {font-size:16px}
+  .mk-input form {gap:13px;margin-top:14px}
+  .mk-panel h2 {font-size:19px}
+  .mk-paper .mk-line {flex-wrap:wrap}
+  .mk-paper li {gap:10px}
+  .mk-actions {gap:4px}
+  .mk-actions button {font-size:12px;padding:8px 2px;gap:4px}
+  .mk-two {gap:11px}
+}
+@media(max-width: 370px){
+  .mk-tabs svg {display:none}
+  .mk-wrap .mk-panel {padding:18px 14px}
+  .mk-meta {font-size:12px}
+}

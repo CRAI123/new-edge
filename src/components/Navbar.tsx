@@ -164,7 +164,7 @@ export default function Navbar() {
 
         {/* Mobile menu button */}
         <div className="lg:hidden">
-          <button onClick={toggleMobileMenu} className="p-2 rounded-full hover:bg-[#f5f5f7] transition-all">
+          <button aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? "关闭导航" : "展开导航"} onClick={toggleMobileMenu} className="p-2 rounded-full hover:bg-[#f5f5f7] transition-all">
             {isMobileMenuOpen ? <X className="w-6 h-6 text-[#1d1d1f]" /> : <Menu className="w-6 h-6 text-[#1d1d1f]" />}
           </button>
         </div>

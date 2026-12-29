@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Banner from "@/components/Banner";
 import Footer from "@/components/Footer";
@@ -81,6 +81,8 @@ function AnimatedRoutes() {
         <Route path="/advice" element={<motion.div {...pageTransition}><Advice /></motion.div>} />
         <Route path="/team" element={<motion.div {...pageTransition}><Team /></motion.div>} />
         <Route path="/contact" element={<motion.div {...pageTransition}><Contact /></motion.div>} />
+        <Route path="/login" element={<Navigate to="/auth?mode=login" replace />} />
+        <Route path="/register" element={<Navigate to="/auth?mode=register" replace />} />
         <Route path="/auth" element={<motion.div {...pageTransition}><Auth /></motion.div>} />
         <Route path="/privacy" element={<motion.div {...pageTransition}><Privacy /></motion.div>} />
         <Route path="/terms" element={<motion.div {...pageTransition}><Terms /></motion.div>} />
@@ -271,12 +273,11 @@ export default function App() {
         {/* Navigation & Header */}
         <div className="fixed top-0 left-0 right-0 z-50 flex flex-col pointer-events-none">
           <Navbar />
-          <div className="pointer-events-auto px-4 md:px-8 max-w-7xl mx-auto w-full">
-            <Banner />
-          </div>
         </div>
 
-        <div className="relative z-10 flex flex-col min-h-screen pt-[calc(6rem+60px)] md:pt-[calc(8rem+60px)]">
+        <div className="relative z-10 flex flex-col min-h-screen pt-24 md:pt-32">
+          <div className="px-4 md:px-8 max-w-7xl mx-auto w-full [&:not(:empty)]:pb-3"><Banner /></div>
+          <CookieBanner />
           <main className="flex-1 w-full relative">
             <ErrorBoundary>
               <Suspense fallback={<PageSkeleton />}>
@@ -285,7 +286,6 @@ export default function App() {
             </ErrorBoundary>
           </main>
           <Footer />
-          <CookieBanner />
           <ToastViewport />
           
           {/* Force Password Change Modal is mounted at the app root level */}

@@ -270,7 +270,7 @@ export default function Home() {
     <div className="w-full">
       <WhitepaperPreviewModal />
       {/* Hero Section */}
-      <section className="relative min-h-[58vh] flex flex-col items-center justify-center text-center section-padding bg-white overflow-hidden">
+      <section className="relative min-h-[58vh] flex flex-col items-center justify-center text-center px-5 pt-8 md:pt-14 pb-16 bg-white overflow-hidden">
         {/* 极简网格背景 */}
         <div className="absolute inset-0 z-0 opacity-[0.02] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
         
@@ -322,11 +322,11 @@ export default function Home() {
             </form>
           </motion.div>
 
-          <motion.div variants={itemVariants} className="flex flex-wrap justify-center items-center gap-3 relative z-20">
+          <motion.div variants={itemVariants} className="flex flex-wrap justify-center items-center gap-2 md:gap-3 relative z-20 [&>a]:max-sm:px-3 [&>a]:max-sm:text-[13px] [&>a]:max-sm:gap-1">
             <Link to="/ai" className="inline-flex items-center gap-2 rounded-full bg-[#0865ce] text-white text-sm font-semibold px-5 py-3 hover:bg-blue-800"><Sparkles size={17} />AI 帮我备课</Link>
             <Link to="/ai?task=fix" className="inline-flex items-center gap-2 rounded-full bg-blue-50 text-blue-800 text-sm font-semibold px-5 py-3 hover:bg-blue-100">打印排障<ArrowRight size={15} /></Link>
             <Link to="/ai?task=cost" className="inline-flex items-center gap-2 rounded-full bg-blue-50 text-blue-800 text-sm font-semibold px-5 py-3 hover:bg-blue-100">算成本<ArrowRight size={15} /></Link>
-</motion.div>
+          </motion.div>
         </motion.div>
         
         <motion.div 
