@@ -10,7 +10,7 @@ export default function Terms() {
       content: (
         <div className="space-y-3 text-[#86868b]">
           <p>
-            欢迎使用睿造打印工坊（Rayzo Print Studio，以下简称"本网站"或"我们"）。本使用条款（以下简称"条款"）是您与睿造打印工坊之间关于使用本网站服务所订立的协议。
+            欢迎使用睿造云（Rayzo Cloud，以下简称"本网站"或"我们"）。本使用条款（以下简称"条款"）是您与睿造云之间关于使用本网站服务所订立的协议。
           </p>
           <p>
             <b className="text-[#1d1d1f]">
@@ -109,7 +109,7 @@ export default function Terms() {
             <li>第三方图片 CDN 防盗链或网络异常可能导致资源链接无法加载，平台提供的 Artistic Display 仅作为兜底展示方案。</li>
           </ul>
           <p>
-            在任何情况下，睿造打印工坊因合同、侵权（包括疏忽）、严格责任或其他方式承担的间接、附带、特殊、后果性或惩罚性赔偿（即使已被告知发生此类损害的可能性），全部赔偿总额度不超过用户已实际支付的费用金额（如有）。本平台以青少年创客学习交流为目的，不承担任何商业交易或工程决策所引发的连带责任。
+            在任何情况下，睿造云因合同、侵权（包括疏忽）、严格责任或其他方式承担的间接、附带、特殊、后果性或惩罚性赔偿（即使已被告知发生此类损害的可能性），全部赔偿总额度不超过用户已实际支付的费用金额（如有）。本平台以青少年创客学习交流为目的，不承担任何商业交易或工程决策所引发的连带责任。
           </p>
         </div>
       ),
@@ -185,7 +185,7 @@ export default function Terms() {
                   使用条款
                 </h1>
                 <p className="text-white/80 text-sm md:text-base leading-relaxed max-w-2xl">
-                  在使用睿造打印工坊服务前，请您务必仔细阅读以下条款。您的使用行为将视为对本条款的接受。
+                  在使用睿造云服务前，请您务必仔细阅读以下条款。您的使用行为将视为对本条款的接受。
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <span className="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold">
@@ -226,7 +226,7 @@ export default function Terms() {
             <div className="flex-grow">
               <h3 className="text-lg md:text-xl font-bold mb-1.5">我已阅读完毕</h3>
               <p className="text-sm text-white/70">
-                若您继续使用睿造打印工坊的任何服务，即视为您已同意本使用条款全部内容。
+                若您继续使用睿造云的任何服务，即视为您已同意本使用条款全部内容。
               </p>
             </div>
             <Link to="/register" className="px-8 py-3 rounded-full bg-white text-[#1d1d1f] font-bold shadow-lg hover:bg-[#f5f5f7] transition-colors whitespace-nowrap shrink-0">

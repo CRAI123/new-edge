@@ -12,11 +12,11 @@ export default function Footer() {
         <div className="flex flex-col gap-6">
           <Link to="/" className="flex items-center gap-3 text-[#1d1d1f] group">
             <div className="w-10 h-10 rounded-lg overflow-hidden bg-white shadow-sm transition-all duration-500 group-hover:scale-110 group-hover:shadow-[0_8px_20px_-4px_rgba(0,113,227,0.35)] shimmer-border avatar-ring">
-              <img src="/logo.png" alt="睿造打印工坊" className="w-full h-full object-cover" />
+              <img src="/logo.png" alt="睿造云" className="w-full h-full object-cover" />
             </div>
             <div className="flex flex-col">
-              <span className="text-xl font-bold tracking-tight leading-none transition-colors group-hover:text-[#0071e3]">睿造打印工坊</span>
-              <span className="text-xs text-[#86868b] font-medium mt-1">Rayzo print studio</span>
+              <span className="text-xl font-bold tracking-tight leading-none transition-colors group-hover:text-[#0071e3]">睿造云</span>
+              <span className="text-xs text-[#86868b] font-medium mt-1">Rayzo Cloud</span>
             </div>
           </Link>
           <p className="leading-relaxed">
@@ -60,7 +60,7 @@ export default function Footer() {
 
       <div className="max-w-7xl mx-auto relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
         <div className="flex flex-col md:flex-row gap-4 md:gap-8 items-center text-[#86868b]">
-          <p>© 2026 Rayzo print studio. 保留所有权利。</p>
+          <p>© 2026 Rayzo Cloud. 保留所有权利。</p>
           <div className="flex flex-wrap justify-center gap-6">
             <Link to="/privacy" className="hover:underline hover:text-[#0071e3] transition-colors nav-link-scan inline-block">隐私政策</Link>
             <Link to="/terms" className="hover:underline hover:text-[#0071e3] transition-colors nav-link-scan inline-block">使用条款</Link>

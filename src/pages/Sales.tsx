@@ -36,7 +36,7 @@ export default function Sales() {
                   免责声明与服务说明
                 </h1>
                 <p className="text-white/85 text-sm md:text-base leading-relaxed max-w-2xl">
-                  睿造打印工坊作为青少年创客学习交流平台，致力于科创内容分享与创意展示，以下内容请您在使用前仔细阅读。
+                  睿造云作为青少年创客学习交流平台，致力于科创内容分享与创意展示，以下内容请您在使用前仔细阅读。
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <span className="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold">
@@ -66,7 +66,7 @@ export default function Sales() {
               <div className="text-[15px] leading-relaxed text-[#86868b] space-y-4">
                 <div className="p-6 rounded-2xl bg-[#E6F4FF] border border-[#0071e3]/15">
                   <p className="leading-relaxed">
-                    <strong className="text-[#1d1d1f]">睿造打印工坊不销售任何硬件设备</strong>，
+                    <strong className="text-[#1d1d1f]">睿造云不销售任何硬件设备</strong>，
                     所有<strong className="text-[#1d1d1f]">3D打印机</strong>、
                     <strong className="text-[#1d1d1f]">硬件</strong>、
                     <strong className="text-[#1d1d1f]">耗材</strong>等内容如存在仅为
@@ -192,7 +192,7 @@ export default function Sales() {
               </div>
               <div className="text-[15px] leading-relaxed text-[#86868b] space-y-4">
                 <p>
-                  睿造打印工坊是由学生创客团队运营维护，团队成员利用课余时间维护内容与回复咨询，<strong className="text-[#1d1d1f]">非商业化运营模式</strong>。
+                  睿造云是由学生创客团队运营维护，团队成员利用课余时间维护内容与回复咨询，<strong className="text-[#1d1d1f]">非商业化运营模式</strong>。
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-5 rounded-2xl bg-[#f5f5f7]">
@@ -259,7 +259,7 @@ export default function Sales() {
                 感谢您的理解与支持
               </h3>
               <p className="text-sm text-white/75">
-                睿造打印工坊与青少年创客共同成长，打造纯粹的创作与学习氛围。
+                睿造云与青少年创客共同成长，打造纯粹的创作与学习氛围。
               </p>
             </div>
             <Link to="/contact" className="px-8 py-3 rounded-full bg-white text-[#1d1d1f] font-bold shadow-lg hover:bg-[#f5f5f7] transition-colors whitespace-nowrap shrink-0">

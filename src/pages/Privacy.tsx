@@ -10,7 +10,7 @@ export default function Privacy() {
       content: (
         <div className="space-y-3">
           <p>
-            睿造打印工坊（以下简称"我们"）非常重视您的个人信息与隐私保护。本隐私政策将向您说明我们如何收集、使用、存储和保护您的个人信息。
+            睿造云（以下简称"我们"）非常重视您的个人信息与隐私保护。本隐私政策将向您说明我们如何收集、使用、存储和保护您的个人信息。
           </p>
           <ul className="list-disc pl-5 space-y-2 text-[#86868b]">
             <li>
@@ -141,7 +141,7 @@ export default function Privacy() {
       title: "七、联系我们",
       content: (
         <div className="space-y-2 text-[#86868b]">
-          <p>运营主体：睿造打印工坊（Rayzo Print Studio · 学生创客团队）</p>
+          <p>运营主体：睿造云（Rayzo Cloud · 学生创客团队）</p>
           <p>通讯地址：湖南 · 长沙</p>
           <p>管理员 / 数据保护联系人邮箱：<span className="text-[#0071e3] font-semibold">studio@post.rayzo.cn</span></p>
           <p>沟通方式：邮件为主要渠道，工作日 1~3 日内回复</p>
@@ -185,7 +185,7 @@ export default function Privacy() {
                   隐私政策
                 </h1>
                 <p className="text-white/85 text-sm md:text-base leading-relaxed max-w-2xl">
-                  我们深知数据对您的重要性，本政策将以透明、易懂的方式说明睿造打印工坊如何采集、使用并保护您的个人信息。
+                  我们深知数据对您的重要性，本政策将以透明、易懂的方式说明睿造云如何采集、使用并保护您的个人信息。
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <span className="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold">

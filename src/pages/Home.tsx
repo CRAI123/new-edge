@@ -26,7 +26,7 @@ function WhitepaperPreviewModal() {
       <div className="absolute top-0 left-0 right-0 h-16 bg-black/50 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-6 z-[100000]">
         <div className="text-white font-medium flex items-center gap-2">
           <BookOpen className="w-5 h-5 text-[#00c6ff]" />
-          <span>2026 睿造白皮书 - 在线预览</span>
+          <span>2026 睿造云白皮书 - 在线预览</span>
         </div>
         <button 
           onClick={() => setIsOpen(false)}
@@ -253,7 +253,7 @@ export default function Home() {
             连接创意与 <span className="gradient-text-hero">未来教育</span>
           </motion.h1>
           <motion.p variants={itemVariants} className="text-description mb-10 max-w-2xl mx-auto animate-fade-up delay-2">
-            睿造打印工坊 (Rayzo print studio) 致力于中小学信息科技教育，提供全方位的教育资源包、原创IP周边与创作小工具，助力创意智造。
+            睿造云 (Rayzo Cloud) 致力于中小学信息科技教育，提供全方位的教育资源包、原创IP周边与创作小工具，助力创意智造。
           </motion.p>
           <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-6 animate-fade-up delay-3 relative z-20">
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="w-full sm:w-auto relative group">
@@ -286,7 +286,7 @@ export default function Home() {
               <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-10 pointer-events-none"></div>
               <img 
                 src="https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+illustration+teenage+students+creative+maker+studio+3D+design+computer+colorful+mascot+robot+clean+line+art+cell+shading+soft+lighting+simple+bright+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=landscape_16_9" 
-                alt="Rayzo Print Studio"
+                alt="Rayzo Cloud"
                 className="w-full h-full object-cover transition-transform duration-[2s] ease-out group-hover:scale-110"
               />
             </div>
@@ -352,7 +352,7 @@ export default function Home() {
                     重磅发布
                   </div>
                   <h2 className="text-3xl md:text-4xl lg:text-[46px] font-bold text-white mb-6 leading-tight">
-                    2026 睿造白皮书 <br />
+                    2026 睿造云白皮书 <br />
                     <span className="bg-clip-text text-transparent bg-gradient-to-r from-[#00c6ff] to-[#28cd41] mt-2 inline-block">重新定义创客设备选型</span>
                   </h2>
                   <p className="text-[#e5e5ea] text-[17px] mb-12 leading-relaxed font-medium max-w-2xl">
@@ -589,7 +589,7 @@ export default function Home() {
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[480px] h-[480px] rounded-full bg-[#00c6ff]/10 blur-[120px] animate-halo" style={{ animationDelay: "0.8s" }}></div>
           
           <h2 className="heading-medium mb-8 z-10 relative">
-            加入 <span className="gradient-text-dual">睿造打印工坊</span>
+            加入 <span className="gradient-text-dual">睿造云</span>
           </h2>
           <p className="text-description mb-12 px-6 z-10 relative max-w-2xl mx-auto">
             立即注册以获取免费的信息科技课件资源包，并订阅最新的创作工具更新邮件。

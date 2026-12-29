@@ -738,7 +738,7 @@ export default function Resources() {
                 </button>
                 
                 <h3 className="text-2xl font-bold mb-4">加入教师社区</h3>
-                <p className="text-[#86868b] mb-8">请使用微信扫码，备注“睿造打印-科创教育”申请入群。</p>
+                <p className="text-[#86868b] mb-8">请使用微信扫码，备注“睿造云-科创教育”申请入群。</p>
                 
                 <div className="aspect-square w-full rounded-[2rem] bg-[#f5f5f7] flex items-center justify-center mb-8 border border-[#d2d2d7]/30 shadow-inner overflow-hidden p-4 shimmer-border">
                   <img 

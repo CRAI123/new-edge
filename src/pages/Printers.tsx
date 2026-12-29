@@ -396,7 +396,7 @@ export default function Printers() {
                   <strong className="text-[#1d1d1f]">教育参考与创作交流</strong>
                   ，不构成任何购买代理、官方推荐或销售承诺。
                   实际参数、价格、售后政策请以品牌官方渠道或授权经销商最新信息为准。
-                  睿造打印工坊<strong className="text-[#1d1d1f]">不销售任何硬件设备</strong>，亦不为第三方购买行为承担责任。
+                  睿造云<strong className="text-[#1d1d1f]">不销售任何硬件设备</strong>，亦不为第三方购买行为承担责任。
                 </p>
               </div>
             </div>

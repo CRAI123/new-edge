@@ -306,10 +306,10 @@ export default function OrderGenerator() {
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "left";
       ctx.font = "bold 68px -apple-system, sans-serif";
-      ctx.fillText("睿造打印工坊", 100, 150);
+      ctx.fillText("睿造云", 100, 150);
       ctx.font = "30px -apple-system, sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.92)";
-      ctx.fillText("Rayzo 3D Print Studio · 定制订单", 100, 210);
+      ctx.fillText("Rayzo Cloud · 定制订单", 100, 210);
 
       let y = 330;
       ctx.fillStyle = "#0071e3";
@@ -637,11 +637,11 @@ export default function OrderGenerator() {
       y += 45;
       ctx.fillStyle = "#1d1d1f";
       ctx.font = "bold 30px -apple-system, sans-serif";
-      ctx.fillText("—— 感谢您选择睿造打印工坊 ——", W / 2, y);
+      ctx.fillText("—— 感谢您选择睿造云 ——", W / 2, y);
       y += 45;
       ctx.fillStyle = "#86868b";
       ctx.font = "24px -apple-system, sans-serif";
-      ctx.fillText("Rayzo Print Studio · 连接创意与实物", W / 2, y);
+      ctx.fillText("Rayzo Cloud · 连接创意与实物", W / 2, y);
       ctx.textAlign = "left";
 
       const dataUrl = canvas.toDataURL("image/png", 0.95);

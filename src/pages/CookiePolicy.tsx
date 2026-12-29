@@ -133,7 +133,7 @@ export default function CookiePolicy() {
                   Cookie 政策
                 </h1>
                 <p className="text-white/85 text-sm md:text-base leading-relaxed max-w-2xl">
-                  我们在睿造打印工坊使用 Cookies 及同类技术，以提升您的浏览体验、分析网站流量，并为您提供更安全的服务。
+                  我们在睿造云使用 Cookies 及同类技术，以提升您的浏览体验、分析网站流量，并为您提供更安全的服务。
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <span className="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold">

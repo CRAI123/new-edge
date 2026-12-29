@@ -36,13 +36,13 @@ export default function Navbar() {
         <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl overflow-hidden bg-white shadow-sm transition-all duration-500 group-hover:scale-105 group-hover:shadow-[0_10px_24px_-6px_rgba(0,113,227,0.35)] shimmer-border">
           <img 
             src="/logo.png" 
-            alt="睿造打印工坊" 
+            alt="睿造云" 
             className="w-full h-full object-cover"
           />
         </div>
         <div className="flex flex-col">
-          <span className="text-lg md:text-xl font-bold tracking-tight text-[#1d1d1f] leading-none transition-colors group-hover:text-[#0071e3]">睿造打印工坊</span>
-          <span className="text-[10px] md:text-[12px] text-[#86868b] font-medium mt-1">Rayzo print studio</span>
+          <span className="text-lg md:text-xl font-bold tracking-tight text-[#1d1d1f] leading-none transition-colors group-hover:text-[#0071e3]">睿造云</span>
+          <span className="text-[10px] md:text-[12px] text-[#86868b] font-medium mt-1">Rayzo Cloud</span>
         </div>
       </Link>
       

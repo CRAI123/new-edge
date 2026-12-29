@@ -180,7 +180,7 @@ export default function CookieConsent() {
                   <div className="text-xs uppercase tracking-[0.22em] font-bold text-white/85">
                     隐私政策
                   </div>
-                  <div className="text-xl font-bold text-white mt-1">睿造打印工坊隐私政策</div>
+                  <div className="text-xl font-bold text-white mt-1">睿造云隐私政策</div>
                 </div>
                 <button
                   onClick={() => setShowPolicy(false)}

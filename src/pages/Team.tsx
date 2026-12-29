@@ -3,15 +3,15 @@ import { motion } from "framer-motion";
 const members = [
   {
     name: "刘宸睿",
-    role: "创始人 · 学生创客 ",
-    bio: "中学生创客 · 睿造打印工坊发起人，热爱三维设计与科创教育，希望把创意智造和原创IP的乐趣带给更多同学。",
-    image: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+portrait+teenage+boy+student+maker+friendly+warm+smile+soft+blue+hoodie+clean+line+art+cell+shading+simple+plain+white+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=square_hd"
+    role: "创始人 · 10后少年造物者",
+    bio: "睿造云发起人，拥有 10000+ 小时 3D 打印经历。热爱三维设计与科创教育，致力于让创意落地，让想象发生。",
+    image: "/liu.jpg"
   },
   {
     name: "何佳奇",
-    role: "联合创始人 · 学生创客 · 产品负责人",
-    bio: "中学生创客 · 产品负责人，负责项目落地执行，高效推进团队创意变成现实。",
-    image: "https://core-normal.trae.ai/api/ide/v1/text_to_image?prompt=realistic+manga+portrait+teenage+boy+student+product+manager+energetic+confident+expression+casual+jacket+clean+line+art+cell+shading+simple+plain+light+gray+background+no+brand+logo+no+watermark+authentic+anime+style&image_size=square_hd"
+    role: "联合创始人 · 产品负责人",
+    bio: "学生创客，热爱创造与探索未来。负责项目落地执行，与 Rayzo 一起让创意发光，高效推进团队想法变成现实。",
+    image: "/he.jpg"
   }
 ];
 
@@ -45,26 +45,28 @@ export default function Team() {
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ delay: idx * 0.15, duration: 0.8 }}
                 whileHover={{ y: -8 }}
-                className="rounded-[2.5rem] bg-gradient-to-br from-white to-[#f5f5f7] px-10 md:px-12 pt-6 md:pt-8 pb-10 md:pb-12 shadow-sm border border-white hover:shadow-2xl hover:border-[#0071e3]/15 transition-all duration-500 text-center relative overflow-hidden group card-hover shimmer-border"
+                className="rounded-[2.5rem] bg-gradient-to-br from-white to-[#f5f5f7] px-10 md:px-12 pt-8 pb-10 shadow-sm border border-white hover:shadow-2xl hover:border-[#0071e3]/15 transition-all duration-500 text-center relative overflow-hidden group card-hover shimmer-border h-full flex flex-col justify-between"
               >
                 <div className="absolute top-0 left-0 w-40 h-40 rounded-full bg-[#0071e3]/8 blur-3xl group-hover:bg-[#0071e3]/15 transition-colors opacity-60"></div>
                 <div className="absolute bottom-0 right-0 w-40 h-40 rounded-full bg-[#28cd41]/8 blur-3xl group-hover:bg-[#28cd41]/15 transition-colors opacity-60"></div>
-                <div className="relative z-10">
-                  <div className="relative w-52 h-52 mx-auto mb-8">
-                    <div className="absolute inset-0 rounded-full bg-gradient-to-br from-[#0071e3]/30 to-[#28cd41]/30 blur-xl animate-halo"></div>
-                    <img 
-                      src={member.image} 
-                      alt={member.name} 
-                      className="relative w-full h-full object-cover rounded-full border-4 border-white shadow-2xl transition-transform duration-500 group-hover:scale-105" 
-                    />
+                <div className="relative z-10 flex flex-col h-full">
+                  <div className="flex-grow">
+                    <div className="relative w-full max-w-[260px] aspect-[4/5] mx-auto mb-8">
+                      <div className="absolute inset-0 rounded-[1.5rem] bg-gradient-to-br from-[#0071e3]/20 to-[#28cd41]/20 blur-xl animate-halo"></div>
+                      <img 
+                        src={member.image} 
+                        alt={`${member.name} - ${member.role}`} 
+                        className="relative w-full h-full object-cover rounded-[1.5rem] border-4 border-white shadow-2xl transition-transform duration-500 group-hover:scale-105" 
+                      />
+                    </div>
+                    <h3 className="text-3xl font-bold mb-3 text-[#1d1d1f]">{member.name}</h3>
+                    <div className="mb-5">
+                      <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E6F4FF] text-[#0071e3] font-semibold text-sm border border-[#0071e3]/15 chip">
+                        {member.role}
+                      </span>
+                    </div>
                   </div>
-                  <h3 className="text-3xl font-bold mb-3 text-[#1d1d1f]">{member.name}</h3>
-                  <div className="mb-5">
-                    <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E6F4FF] text-[#0071e3] font-semibold text-sm border border-[#0071e3]/15 chip">
-                      {member.role}
-                    </span>
-                  </div>
-                  <p className="text-[#86868b] leading-relaxed text-[15px]">{member.bio}</p>
+                  <p className="text-[#86868b] leading-relaxed text-[15px] mt-auto">{member.bio}</p>
                 </div>
               </motion.div>
             ))}

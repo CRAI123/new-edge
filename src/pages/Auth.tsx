@@ -362,7 +362,7 @@ export default function Auth() {
           }
         }
 
-        showToast("success", "验证成功！欢迎加入睿造打印工坊");
+        showToast("success", "验证成功！欢迎加入睿造云");
         navigate("/");
       }
     } catch (err: any) {
@@ -584,7 +584,7 @@ export default function Auth() {
                 />
               </div>
               <div className="flex-grow text-sm text-[#86868b] leading-relaxed">
-                我已阅读并同意睿造打印工坊的{" "}
+                我已阅读并同意睿造云的{" "}
                 <Link
                   to="/terms"
                   target="_blank"
