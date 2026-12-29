@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import DocViewer, { DocViewerRenderers } from "@cyntler/react-doc-viewer";
-import { Download, FileText, Video, MessageSquare, Lock, X, BookOpen, GraduationCap, Lightbulb, Wrench, Eye, Loader2, AlertCircle, RefreshCw, Box, Folder, ChevronDown, ChevronRight, ShieldCheck } from "lucide-react";
+import { Sparkles, Search, Download, FileText, Video, MessageSquare, Lock, X, BookOpen, GraduationCap, Lightbulb, Wrench, Eye, Loader2, AlertCircle, RefreshCw, Box, Folder, ChevronDown, ChevronRight, ShieldCheck } from "lucide-react";
 import { useUserStore } from "@/store/useUserStore";
 import { supabase } from "@/lib/supabase";
 import { showToast, safeConfirm } from "@/lib/utils";
@@ -51,12 +51,15 @@ export default function Resources() {
   const [previewEngine, setPreviewEngine] = useState<'microsoft' | 'xdoc'>('microsoft');
   const [isSlowLoading, setIsSlowLoading] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState<{ id: string | number, progress: number } | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeCategory, setActiveCategory] = useState<string | null>(() => {
+    const stage = new URLSearchParams(window.location.search).get("stage");
+    return stage && Object.prototype.hasOwnProperty.call(CATEGORY_KEY_MAP, stage) ? stage : null;
+  });
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [showCaptchaModal, setShowCaptchaModal] = useState<{ isOpen: boolean, action: 'download' | 'preview', item: ResourceItem | null }>({ isOpen: false, action: 'download', item: null });
   const [folders, setFolders] = useState<FolderItem[]>([]);
   const [expandedFolders, setExpandedFolders] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get("search") || "");
   const [gradeFilter, setGradeFilter] = useState<string>("all");
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [isLoading, setIsLoading] = useState(true);
@@ -82,7 +85,7 @@ export default function Resources() {
     {
       key: "middle",
       title: "初中组",
-      description: "进阶建模与结构设计，结合创意电子模块开展项目式工程实践。",
+      description: "从 Python 编程到结构设计，练习用代码和模型解决实际问题。",
       icon: <GraduationCap className="w-6 h-6" />,
       items: []
     },
@@ -125,9 +128,9 @@ export default function Resources() {
 
         if (targetItem) {
           if (action === 'preview') {
-            executePreview(targetItem);
+            handlePreviewClick(targetItem);
           } else if (action === 'download') {
-            executeDownload(targetItem);
+            handleDownloadClick(targetItem);
           }
           // Clear params to avoid repeating the action on refresh
           navigate(window.location.pathname, { replace: true });
@@ -337,7 +340,7 @@ export default function Resources() {
     return result.map(cat => ({
       ...cat,
       items: cat.items.filter(item => {
-        const matchesSearch = item.title.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesSearch = item.title.toLowerCase().includes(searchTerm.trim().toLowerCase());
         const matchesType = typeFilter === 'all' || item.file_type.toLowerCase().includes(typeFilter.toLowerCase());
         return matchesSearch && matchesType;
       })
@@ -383,11 +386,7 @@ export default function Resources() {
         transition={{ duration: 0.6 }}
         className="group relative bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col cursor-pointer"
         onClick={() => {
-          if (!isLocked) {
-            handlePreviewClick(item);
-          } else {
-            showToast("info", "请先登录后再预览。");
-          }
+          handlePreviewClick(item);
         }}
       >
         <div className="aspect-square w-full overflow-hidden bg-[#f5f5f7] relative">
@@ -433,11 +432,7 @@ export default function Resources() {
               className="btn-primary rounded-full px-6 py-3 flex items-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 shadow-xl"
               onClick={(e) => {
                 e.stopPropagation();
-                if (!isLocked) {
-                  handlePreviewClick(item);
-                } else {
-                  showToast("info", "请先登录后再预览。");
-                }
+                handlePreviewClick(item);
               }}
             >
               {isLocked ? <Lock className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -451,10 +446,11 @@ export default function Resources() {
             {item.title}
           </h3>
           
+          <Link to={"/ai?" + new URLSearchParams({task:"lesson", topic:item.title.slice(0,120), grade:({primary:"小学",middle:"初中",high:"高中"} as Record<string, string>)[categories.find(c=> c.items.includes(item))?.key || ""] || "小学"}).toString()} onClick={e => e.stopPropagation()} className="mb-3 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl bg-blue-50 text-sm font-semibold text-blue-700 hover:bg-blue-100"><Sparkles size={15} />用这节课备课</Link>
           <div className="mt-auto flex items-center justify-between text-xs text-gray-500">
             <div className="flex items-center gap-2">
               <span className="px-2 py-1 rounded bg-gray-100 font-medium">
-                Lv {item.min_level}
+                {item.min_level}
               </span>
             </div>
             
@@ -463,10 +459,10 @@ export default function Resources() {
                 e.stopPropagation();
                 handleDownloadClick(item);
               }}
-              disabled={isLocked || downloadProgress?.id === item.id}
+              disabled={downloadProgress?.id === item.id}
               className={`relative overflow-hidden w-9 h-9 rounded-full flex items-center justify-center transition-all ${
                 isLocked 
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  ? 'bg-gray-100 text-gray-600 cursor-pointer'
                   : downloadProgress?.id === item.id
                     ? 'bg-blue-50 text-blue-600 cursor-wait'
                     : 'bg-gray-50 hover:bg-black hover:text-white text-gray-600 shadow-sm'
@@ -492,13 +488,13 @@ export default function Resources() {
   };
 
   return (
-    <div className="pt-24 min-h-screen">
-      <section className="section-padding bg-white">
+    <div className="min-h-screen">
+      <section className="bg-white px-4 pt-4 md:px-12 pb-20">
         <div className="max-w-7xl mx-auto">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center mb-12"
+            className="text-center mb-6"
           >
             <h1 className="heading-medium mb-6">课件资源中心</h1>
             <p className="text-description max-w-3xl mx-auto">
@@ -511,7 +507,7 @@ export default function Resources() {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="mb-16 space-y-8"
+            className="mb-8 space-y-8"
           >
             <div className="flex flex-col lg:flex-row items-center justify-between gap-6 max-w-6xl mx-auto">
               {/* Grade Filters */}

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { User, LogIn, LayoutDashboard, LogOut, Settings, ChevronDown, Menu, X, ShieldAlert } from "lucide-react";
+import { Sparkles, User, LogIn, LayoutDashboard, LogOut, Settings, ChevronDown, Menu, X, ShieldAlert } from "lucide-react";
 import { useUserStore } from "@/store/useUserStore";
 import MemberBadge from "./Badge/MemberBadge";
 import { motion, AnimatePresence } from "framer-motion";
@@ -47,8 +47,9 @@ export default function Navbar() {
       </Link>
       
       {/* Desktop Navigation */}
-      <div className="hidden lg:flex items-center gap-8 text-[15px] font-medium text-[#1d1d1f]">
+      <div className="hidden lg:flex items-center gap-4 xl:gap-7 text-[14px] xl:text-[15px] whitespace-nowrap font-medium text-[#1d1d1f]">
         <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">首页</Link>
+        <Link to="/ai" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-1 text-[#0865ce] font-semibold hover:text-[#004a99]"><Sparkles className="w-4 h-4" />AI 助手</Link>
         <Link to="/printers" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">设备方案</Link>
         <Link to="/advice" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">工具箱</Link>
         <Link to="/products" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">周边</Link>
@@ -186,6 +187,7 @@ export default function Navbar() {
                   首页
                   <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />
                 </Link>
+                <Link to="/ai" onClick={toggleMobileMenu} className="flex items-center justify-between px-4 py-3 rounded-2xl bg-blue-50 text-base font-semibold text-blue-700">AI 创客助手<Sparkles className="w-5 h-5" /></Link>
                 <Link to="/printers" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-[#1d1d1f]">
                   设备方案
                   <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />

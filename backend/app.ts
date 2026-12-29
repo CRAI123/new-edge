@@ -11,6 +11,7 @@ import cors from 'cors'
 import path from 'path'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'url'
+import makerRoutes from './routes/maker.js'
 import authRoutes from './routes/auth.js'
 import contactRoutes from './routes/contact.js'
 import resourceRoutes from './routes/resources.js'
@@ -37,6 +38,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 /**
  * API Routes
  */
+app.use('/api/maker', makerRoutes)
 app.use('/api/auth', authRoutes)
 app.use('/api/contact', contactRoutes)
 app.use('/api/resources', resourceRoutes)

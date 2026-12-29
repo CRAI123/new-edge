@@ -32,6 +32,7 @@ export default function Footer() {
           <h4 className="text-[#1d1d1f] font-semibold mb-6">核心业务</h4>
           <ul className="flex flex-col gap-3">
             <li><Link to="/printers" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">设备方案</Link></li>
+            <li><Link to="/ai" className="hover:text-[#0071e3]">AI 创客助手</Link></li>
             <li><Link to="/advice" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">创客工具箱</Link></li>
             <li><Link to="/products" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">原创周边</Link></li>
             <li><Link to="/resources" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">课件资源</Link></li>
@@ -41,9 +42,9 @@ export default function Footer() {
         <div>
           <h4 className="text-[#1d1d1f] font-semibold mb-6">教育资源</h4>
           <ul className="flex flex-col gap-3">
-            <li><Link to="/resources" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">小学资源包</Link></li>
-            <li><Link to="/resources" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">初中课件集</Link></li>
-            <li><Link to="/resources" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">高中创新项目</Link></li>
+            <li><Link to="/resources?stage=primary" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">小学资源包</Link></li>
+            <li><Link to="/resources?stage=middle" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">初中课件集</Link></li>
+            <li><Link to="/resources?stage=high" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">高中创新项目</Link></li>
           </ul>
         </div>
 

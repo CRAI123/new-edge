@@ -19,6 +19,7 @@ const Team = lazy(() => import("@/pages/Team"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const Resources = lazy(() => import("@/pages/Resources"));
 const Printers = lazy(() => import("@/pages/Printers"));
+const MakerAssistant = lazy(() => import("@/pages/MakerAssistant"));
 const Advice = lazy(() => import("@/pages/Advice"));
 const Auth = lazy(() => import("@/pages/Auth"));
 const Privacy = lazy(() => import("@/pages/Privacy"));
@@ -76,6 +77,7 @@ function AnimatedRoutes() {
         <Route path="/products" element={<motion.div {...pageTransition}><Products /></motion.div>} />
         <Route path="/resources" element={<motion.div {...pageTransition}><Resources /></motion.div>} />
         <Route path="/printers" element={<motion.div {...pageTransition}><Printers /></motion.div>} />
+        <Route path="/ai" element={<motion.div {...pageTransition}><MakerAssistant /></motion.div>} />
         <Route path="/advice" element={<motion.div {...pageTransition}><Advice /></motion.div>} />
         <Route path="/team" element={<motion.div {...pageTransition}><Team /></motion.div>} />
         <Route path="/contact" element={<motion.div {...pageTransition}><Contact /></motion.div>} />

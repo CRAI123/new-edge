@@ -270,7 +270,7 @@ export default function Home() {
     <div className="w-full">
       <WhitepaperPreviewModal />
       {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex flex-col items-center justify-center text-center section-padding bg-white overflow-hidden">
+      <section className="relative min-h-[58vh] flex flex-col items-center justify-center text-center section-padding bg-white overflow-hidden">
         {/* 极简网格背景 */}
         <div className="absolute inset-0 z-0 opacity-[0.02] pointer-events-none" style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '40px 40px' }}></div>
         
@@ -291,51 +291,42 @@ export default function Home() {
             <span className="text-sm font-bold text-[#1d1d1f]">睿造云 Rayzo Cloud · 让科创教育触手可及</span>
           </motion.div>
           
-          <motion.h1 variants={itemVariants} className="text-5xl md:text-7xl font-black tracking-tight mb-6 text-[#1d1d1f] leading-[1.1]">
+          <motion.h1 variants={itemVariants} className="text-[clamp(1.65rem,7.8vw,3.2rem)] md:text-6xl font-black tracking-tight mb-6 text-[#1d1d1f] leading-[1.1]">
             找课件，学建模，<br />
             <span className="gradient-text-hero">动手做出第一件作品</span>
           </motion.h1>
           
-          <motion.p variants={itemVariants} className="text-xl md:text-2xl text-[#86868b] mb-12 max-w-3xl mx-auto font-medium leading-relaxed">
+          <motion.p variants={itemVariants} className="text-base md:text-xl text-[#596371] mb-7 max-w-3xl mx-auto font-medium leading-relaxed">
             从 3D 打印入门到 Python 编程，按学段找课件，打印前查参数、算成本。
           </motion.p>
 
           {/* 首页核心搜索框 */}
-          <motion.div variants={itemVariants} className="max-w-2xl mx-auto mb-12 relative group px-4">
+          <motion.div variants={itemVariants} className="max-w-2xl mx-auto mb-5 relative group">
             <form onSubmit={handleHeroSearch} className="relative flex items-center">
-              <div className="absolute left-7 top-1/2 -translate-y-1/2 text-[#86868b] group-focus-within:text-[#0071e3] transition-colors">
+              <div className="absolute left-5 top-1/2 -translate-y-1/2 text-[#86868b] group-focus-within:text-[#0071e3] transition-colors">
                 <Search className="w-6 h-6" />
               </div>
               <input 
                 type="text" 
-                placeholder="搜索感兴趣的课件、模型或工具..."
+                placeholder="搜索课件，如 Python"
                 value={heroSearch}
                 onChange={(e) => setHeroSearch(e.target.value)}
-                className="w-full pl-16 pr-32 py-5 rounded-[2rem] bg-[#f5f5f7] border-2 border-transparent focus:bg-white focus:border-[#0071e3] outline-none transition-all shadow-xl shadow-black/5 text-lg"
+                className="w-full pl-14 pr-24 md:pr-32 py-4 rounded-[2rem] bg-[#f5f5f7] border-2 border-transparent focus:bg-white focus:border-[#0071e3] outline-none transition-all shadow-xl shadow-black/5 text-lg"
               />
               <button 
                 type="submit"
-                className="absolute right-3 top-1/2 -translate-y-1/2 px-8 py-3 rounded-full bg-[#1d1d1f] text-white font-bold hover:bg-black transition-all active:scale-95 text-sm ripple-target"
+                className="absolute right-2 top-1/2 -translate-y-1/2 px-5 md:px-8 py-3 rounded-full bg-[#1d1d1f] text-white font-bold hover:bg-black transition-all active:scale-95 text-sm ripple-target"
               >
                 搜索
               </button>
             </form>
           </motion.div>
 
-          <motion.div variants={itemVariants} className="flex flex-wrap justify-center items-center gap-4 md:gap-8 animate-fade-up delay-3 relative z-20">
-            <div className="flex items-center gap-2 text-sm text-[#86868b] font-medium">
-              <Award className="w-4 h-4 text-[#28cd41]" />
-              符合信息科技课标
-            </div>
-            <div className="flex items-center gap-2 text-sm text-[#86868b] font-medium">
-              <Zap className="w-4 h-4 text-[#0071e3]" />
-              工具箱无需登录
-            </div>
-            <div className="flex items-center gap-2 text-sm text-[#86868b] font-medium">
-              <Users className="w-4 h-4 text-[#0071e3]" />
-              128+ 合作学校
-            </div>
-          </motion.div>
+          <motion.div variants={itemVariants} className="flex flex-wrap justify-center items-center gap-3 relative z-20">
+            <Link to="/ai" className="inline-flex items-center gap-2 rounded-full bg-[#0865ce] text-white text-sm font-semibold px-5 py-3 hover:bg-blue-800"><Sparkles size={17} />AI 帮我备课</Link>
+            <Link to="/ai?task=fix" className="inline-flex items-center gap-2 rounded-full bg-blue-50 text-blue-800 text-sm font-semibold px-5 py-3 hover:bg-blue-100">打印排障<ArrowRight size={15} /></Link>
+            <Link to="/ai?task=cost" className="inline-flex items-center gap-2 rounded-full bg-blue-50 text-blue-800 text-sm font-semibold px-5 py-3 hover:bg-blue-100">算成本<ArrowRight size={15} /></Link>
+</motion.div>
         </motion.div>
         
         <motion.div 
