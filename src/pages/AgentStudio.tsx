@@ -54,7 +54,8 @@ export default function AgentStudio() {
   const models = [
     { id: "DeepSeek-V3", name: "DeepSeek V3", desc: "高性价比，擅长中文逻辑与创意", color: "text-blue-500" },
     { id: "DeepSeek-R1", name: "DeepSeek R1", desc: "深度推理模型，适合复杂流程拆解", color: "text-purple-500" },
-    { id: "GPT-4o", name: "GPT-4o", desc: "全球多模态旗舰，全能平衡", color: "text-green-500" }
+    { id: "GPT-4o", name: "GPT-4o / DALL-E 3", desc: "全能生图与视觉模型，支持多模态交互", color: "text-green-500" },
+    { id: "Flux-Pro", name: "Flux.1 Pro", desc: "专业级艺术生图，细节与写实之王", color: "text-orange-500" }
   ];
 
   const handleGenerateTeam = async () => {
@@ -70,7 +71,25 @@ export default function AgentStudio() {
       let mockAgents: TeamMember[] = [];
       const m = mission.toLowerCase();
       
-      if (m.includes("比赛") || m.includes("活动")) {
+      // 根据选择的模型微调生成风格
+      const modelSuffix = selectedModel === "GPT-4o" ? " (Vision 增强)" : selectedModel === "Flux-Pro" ? " (视觉大师)" : "";
+
+      if (m.includes("生图") || m.includes("图片") || m.includes("设计") || m.includes("海报")) {
+        mockAgents = [
+          {
+            agent: { name: "创意总监", role: "视觉风格定义", instructions: "负责把握项目整体视觉调性，产出高质量提示词。", icon: "Sparkles" },
+            task: "设计项目的核心视觉语言与配色方案"
+          },
+          {
+            agent: { name: "AI 视觉专家", role: "多模态创作", instructions: `利用 ${selectedModel} 进行高质量图像生成与后期微调。`, icon: "Target" },
+            task: "产出全套活动海报与插画素材"
+          },
+          {
+            agent: { name: "视觉审校", role: "品质把控", instructions: "审核 AI 生成图像的合规性与审美标准。", icon: "Bot" },
+            task: "对所有生成图片进行最后质检"
+          }
+        ];
+      } else if (m.includes("比赛") || m.includes("活动")) {
         mockAgents = [
           {
             agent: { name: "方案策划专家", role: "活动全案策划", instructions: "负责活动方案的整体设计、流程安排和预算预估。", icon: "Target" },
