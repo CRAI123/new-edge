@@ -252,7 +252,9 @@ export default function App() {
         loginCount: profile?.login_count || 1,
         browseCount: profile?.browse_count || 0,
         downloadCount: profile?.download_count || 0,
-        require_password_change: profile?.require_password_change || false
+        require_password_change: profile?.require_password_change || false,
+        r_beans: profile?.r_beans || 0,
+        has_used_free_team: profile?.has_used_free_team || false
       });
       
       if (role === 'admin') setAdmin(true);

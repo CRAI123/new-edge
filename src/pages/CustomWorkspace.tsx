@@ -9,6 +9,8 @@ import {
   MessageSquare, 
   Layout, 
   CheckCircle2,
+  Edit3,
+  Save,
   ChevronRight,
   MoreVertical,
   X
@@ -36,6 +38,8 @@ export default function CustomWorkspace() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
+  const [editTask, setEditTask] = useState("");
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -71,6 +75,28 @@ export default function CustomWorkspace() {
     } catch (err) {
       showToast("error", "加载团队数据失败");
       navigate("/agent-home");
+    }
+  };
+
+  const handleUpdateMember = async (memberId: string) => {
+    try {
+      const { error } = await supabase
+        .from('team_members')
+        .update({ task: editTask })
+        .eq('id', memberId);
+      
+      if (error) throw error;
+      
+      setTeam({
+        ...team,
+        team_members: team.team_members.map((m: any) => 
+          m.id === memberId ? { ...m, task: editTask } : m
+        )
+      });
+      setEditingMemberId(null);
+      showToast("success", "员工分工已更新");
+    } catch (err) {
+      showToast("error", "更新失败");
     }
   };
 
@@ -169,14 +195,39 @@ export default function CustomWorkspace() {
             <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">团队成员 ({team.team_members?.length})</h3>
             <div className="space-y-3">
               {team.team_members?.map((m: any) => (
-                <div key={m.id} className="p-4 rounded-xl bg-white border border-gray-100 hover:border-blue-100 transition-all shadow-sm group">
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-                      <Bot size={16} />
+                <div key={m.id} className="p-4 rounded-xl bg-white border border-gray-100 hover:border-blue-100 transition-all shadow-sm group relative">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        <Bot size={16} />
+                      </div>
+                      <span className="font-bold text-sm">{m.custom_agents?.name}</span>
                     </div>
-                    <span className="font-bold text-sm">{m.custom_agents?.name}</span>
+                    {editingMemberId === m.id ? (
+                      <button onClick={() => handleUpdateMember(m.id)} className="text-green-500 hover:text-green-600">
+                        <Save size={14} />
+                      </button>
+                    ) : (
+                      <button 
+                        onClick={() => {
+                          setEditingMemberId(m.id);
+                          setEditTask(m.task);
+                        }}
+                        className="text-gray-400 hover:text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <Edit3 size={14} />
+                      </button>
+                    )}
                   </div>
-                  <p className="text-xs text-gray-500 line-clamp-2">{m.task}</p>
+                  {editingMemberId === m.id ? (
+                    <textarea 
+                      value={editTask}
+                      onChange={(e) => setEditTask(e.target.value)}
+                      className="w-full text-xs text-gray-600 bg-gray-50 p-2 rounded-lg border border-blue-200 outline-none h-20 resize-none"
+                    />
+                  ) : (
+                    <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">{m.task}</p>
+                  )}
                 </div>
               ))}
             </div>

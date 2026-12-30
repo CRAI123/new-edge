@@ -14,13 +14,17 @@ import {
   ChevronRight,
   CheckCircle2,
   Share2,
-  UserPlus
+  UserPlus,
+  Coins,
+  Info
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useUserStore } from "@/store/useUserStore";
 import { showToast } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import "./agentSquare.css";
+
+const TEAM_BUILD_COST = 50; // 定价：50 R豆/次
 
 interface Agent {
   id?: string;
@@ -129,8 +133,42 @@ export default function AgentStudio() {
       return;
     }
 
+    const isFree = !user.has_used_free_team;
+    const cost = isFree ? 0 : TEAM_BUILD_COST;
+
+    if (!isFree && (user.r_beans || 0) < cost) {
+      showToast("error", `您的 R 豆余额不足（当前: ${user.r_beans || 0}，需要: ${cost}）`);
+      return;
+    }
+
+    setIsGenerating(true);
     try {
-      // 1. 创建团队
+      // 1. 扣除费用 (如果不是免费)
+      if (cost > 0) {
+        const { error: beanError } = await supabase
+          .from('profiles')
+          .update({ r_beans: (user.r_beans || 0) - cost })
+          .eq('id', user.id);
+        
+        if (beanError) throw beanError;
+
+        // 记录交易
+        await supabase.from('r_bean_transactions').insert([{
+          user_id: user.id,
+          amount: -cost,
+          reason: `组建团队: ${teamName}`
+        }]);
+      }
+
+      // 2. 更新免费额度状态
+      if (isFree) {
+        await supabase
+          .from('profiles')
+          .update({ has_used_free_team: true })
+          .eq('id', user.id);
+      }
+
+      // 3. 创建团队
       const { data: teamData, error: teamError } = await supabase
         .from('custom_teams')
         .insert([{ 
@@ -145,7 +183,7 @@ export default function AgentStudio() {
 
       if (teamError) throw teamError;
 
-      // 2. 创建并关联智能体
+      // 4. 创建并关联智能体
       for (const member of members) {
         const { data: agentData, error: agentError } = await supabase
           .from('custom_agents')
@@ -173,11 +211,20 @@ export default function AgentStudio() {
         if (memberError) throw memberError;
       }
 
-      showToast("success", "团队已成功入驻您的工作室！");
+      // 5. 更新本地 store 状态 (这在 App.tsx 监听中也会发生，但手动触发更即时)
+      useUserStore.getState().setUser({
+        ...user,
+        r_beans: (user.r_beans || 0) - cost,
+        has_used_free_team: true
+      });
+
+      showToast("success", isFree ? "恭喜！首次组建免费，团队已成功入驻！" : `支付成功，扣除 ${cost} R 豆。团队已入驻！`);
       navigate("/agent-home");
     } catch (err) {
       console.error(err);
-      showToast("error", "保存失败，请检查数据库权限设置");
+      showToast("error", "操作失败，请重试");
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -348,6 +395,17 @@ export default function AgentStudio() {
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
+                  {user && (
+                    <div className="flex flex-col items-end mr-4">
+                      <div className="flex items-center gap-1.5 text-amber-500 font-black text-sm">
+                        <Coins size={16} />
+                        {user.r_beans || 0} R 豆
+                      </div>
+                      <div className="text-[10px] text-gray-400 font-bold uppercase tracking-tighter">
+                        {user.has_used_free_team ? `本次消耗: ${TEAM_BUILD_COST}` : "首次组建: 免费"}
+                      </div>
+                    </div>
+                  )}
                   <button onClick={() => setStep(1)} className="px-6 py-3 rounded-xl bg-gray-100 text-[#1d1d1f] font-bold text-sm hover:bg-gray-200 transition-all">重置需求</button>
                   <button 
                     onClick={handleHireTeam} 
@@ -395,12 +453,21 @@ export default function AgentStudio() {
                         <textarea 
                           value={member.agent.instructions}
                           onChange={(e) => updateMember(idx, { agent: { ...member.agent, instructions: e.target.value } })}
-                          className="w-full text-xs text-gray-500 bg-[#f5f5f7] p-2 rounded-lg h-24"
-                          placeholder="指令 (Instructions)"
+                          className="w-full text-xs text-gray-500 bg-[#f5f5f7] p-3 rounded-lg h-24 border border-transparent focus:border-blue-200 outline-none"
+                          placeholder="核心指令 (System Instructions)"
                         />
+                        <div className="pt-2">
+                          <label className="text-[10px] font-black text-gray-400 uppercase mb-2 block ml-1">当前具体任务</label>
+                          <textarea 
+                            value={member.task}
+                            onChange={(e) => updateMember(idx, { task: e.target.value })}
+                            className="w-full text-xs text-[#1d1d1f] bg-blue-50/50 p-3 rounded-lg h-16 border border-blue-100 focus:border-blue-300 outline-none"
+                            placeholder="在该团队中的具体工作..."
+                          />
+                        </div>
                         <button 
                           onClick={() => setEditingIndex(null)}
-                          className="w-full bg-blue-600 text-white py-2 rounded-lg text-sm font-bold"
+                          className="w-full bg-blue-600 text-white py-3 rounded-xl text-sm font-bold shadow-lg shadow-blue-600/20 active:scale-95 transition-all"
                         >
                           保存修改
                         </button>

@@ -13,7 +13,8 @@ export interface UserProfile {
   downloadCount: number;
   require_password_change?: boolean;
   force_no_skip_password_change?: boolean;
-  r_coins?: number;
+  r_beans?: number;
+  has_used_free_team?: boolean;
 }
 
 interface UserState {
@@ -22,6 +23,7 @@ interface UserState {
   setUser: (user: UserProfile | null) => void;
   setAdmin: (isAdmin: boolean) => void;
   updateStats: (type: 'login' | 'browse' | 'download') => void;
+  updateBeans: (amount: number) => void;
 }
 
 export const useUserStore = create<UserState>((set) => ({
@@ -49,5 +51,14 @@ export const useUserStore = create<UserState>((set) => ({
     newUser.level = newLevel as MemberLevel;
     
     return { user: newUser };
+  }),
+  updateBeans: (amount) => set((state) => {
+    if (!state.user) return state;
+    return { 
+      user: { 
+        ...state.user, 
+        r_beans: (state.user.r_beans || 0) + amount 
+      } 
+    };
   }),
 }));

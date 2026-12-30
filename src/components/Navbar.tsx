@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { BookOpen, GraduationCap, Printer, ShoppingBag, Wrench, Sparkles, User, LogIn, LayoutDashboard, LogOut, Settings, ChevronDown, Menu, X, ShieldAlert } from "lucide-react";
+import { BookOpen, GraduationCap, Printer, ShoppingBag, Wrench, Sparkles, User, LogIn, LayoutDashboard, LogOut, Settings, ChevronDown, Menu, X, ShieldAlert, Coins } from "lucide-react";
 import { useUserStore } from "@/store/useUserStore";
 import MemberBadge from "./Badge/MemberBadge";
 import { motion, AnimatePresence } from "framer-motion";
@@ -181,12 +181,21 @@ export default function Navbar() {
                         </div>
                       </div>
                       
-                      <div className="bg-[#f5f5f7] rounded-xl p-3 flex items-center justify-between">
-                        <div className="flex flex-col">
-                          <span className="text-[11px] text-[#86868b] uppercase font-bold tracking-wider">当前等级</span>
-                          <span className="text-[14px] font-bold text-[#1d1d1f]">{levelNames[user.level]}</span>
+                      <div className="bg-[#f5f5f7] rounded-xl p-3 flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex flex-col">
+                            <span className="text-[11px] text-[#86868b] uppercase font-bold tracking-wider">当前等级</span>
+                            <span className="text-[14px] font-bold text-[#1d1d1f]">{levelNames[user.level]}</span>
+                          </div>
+                          <MemberBadge level={user.level} size="sm" />
                         </div>
-                        <MemberBadge level={user.level} size="sm" />
+                        <div className="pt-2 border-t border-gray-200 flex items-center justify-between">
+                          <span className="text-[11px] text-[#86868b] uppercase font-bold tracking-wider">我的 R 豆</span>
+                          <div className="flex items-center gap-1 text-amber-500 font-bold text-sm">
+                            <Coins size={14} />
+                            {user.r_beans || 0}
+                          </div>
+                        </div>
                       </div>
                     </div>
 
@@ -290,12 +299,21 @@ export default function Navbar() {
                         <span className="text-sm text-[#86868b] truncate">{user.email}</span>
                       </div>
                     </div>
-                    <div className="bg-[#f5f5f7] rounded-2xl p-4 flex items-center justify-between">
-                      <div className="flex flex-col">
-                        <span className="text-xs text-[#86868b] uppercase font-bold tracking-wider mb-1">当前等级</span>
-                        <span className="text-base font-bold text-[#1d1d1f]">{levelNames[user.level]}</span>
+                    <div className="bg-[#f5f5f7] rounded-2xl p-4 flex flex-col gap-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex flex-col">
+                          <span className="text-xs text-[#86868b] uppercase font-bold tracking-wider mb-1">当前等级</span>
+                          <span className="text-base font-bold text-[#1d1d1f]">{levelNames[user.level]}</span>
+                        </div>
+                        <MemberBadge level={user.level} size="md" />
                       </div>
-                      <MemberBadge level={user.level} size="md" />
+                      <div className="pt-3 border-t border-gray-200 flex items-center justify-between">
+                        <span className="text-xs text-[#86868b] uppercase font-bold tracking-wider">我的 R 豆</span>
+                        <div className="flex items-center gap-1.5 text-amber-500 font-bold">
+                          <Coins size={16} />
+                          {user.r_beans || 0}
+                        </div>
+                      </div>
                     </div>
                     
                     <div className="flex flex-col gap-2 mt-2">
