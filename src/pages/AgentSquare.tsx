@@ -215,7 +215,7 @@ export default function AgentSquare({teamView=false}: {teamView?:boolean}) {
         </section>
       )}
 
-      <div className="sq-bar">
+      {count ? <div className={'rz-cards' + (teamView ? ' sq-teams' : '')}>
         {teamView ? visibleTeams.map(id => <TeamCard id={id} key={id} />) :
           visibleAgents.map(item => <AgentCard key={item.id} item={item} />)}
         {!teamView && !query && group === '全部' &&

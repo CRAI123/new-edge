@@ -13,7 +13,8 @@ import {
   Rocket,
   ChevronRight,
   CheckCircle2,
-  Share2
+  Share2,
+  UserPlus
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useUserStore } from "@/store/useUserStore";
