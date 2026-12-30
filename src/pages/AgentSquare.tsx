@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, Calculator, Search, UsersRound, Wrench, X, type LucideIcon } from 'lucide-react'
+import { ArrowRight, BookOpen, Calculator, Search, UsersRound, Wrench, X, Sparkles, Bot, Globe, type LucideIcon } from 'lucide-react'
 import { roles, teams, type Team } from '../../shared/campaign'
 import { SquareLinks, StudioOutlet } from './AgentNavigation'
 import { agents } from './agentCatalog'
+import { supabase } from '@/lib/supabase'
+import { motion } from 'framer-motion'
 import flight from '@/assets/cloud-flight.jpg'
 import './agentHome.css'
 import './agentSquare.css'
@@ -65,7 +67,31 @@ function TeamCard({id}: {id:Team}) {
 export default function AgentSquare({teamView=false}: {teamView?:boolean}) {
   const [keyword, setKeyword] = useState('')
   const [group, setGroup] = useState('全部')
+  const [publicTeams, setPublicTeams] = useState<any[]>([])
+  const [isLoading, setIsLoading] = useState(false)
   const title = teamView ? 'AI 员工团队广场' : '智能体广场'
+
+  useEffect(() => {
+    fetchPublicTeams()
+  }, [])
+
+  const fetchPublicTeams = async () => {
+    setIsLoading(true)
+    try {
+      const { data, error } = await supabase
+        .from('custom_teams')
+        .select('*, team_members(*, custom_agents(*))')
+        .eq('is_public', true)
+        .order('created_at', { ascending: false })
+      
+      if (error) throw error
+      setPublicTeams(data || [])
+    } catch (err) {
+      console.error('Error fetching public teams:', err)
+    } finally {
+      setIsLoading(false)
+    }
+  }
   useEffect(() => {
     const previous = document.title
     document.title = title + ' · 睿造云'
@@ -102,7 +128,94 @@ export default function AgentSquare({teamView=false}: {teamView?:boolean}) {
         </div>
       </div>
       <span className="sr-only" role="status">{teamView ? '团队' : '智能体'}共 {count} 个结果</span>
-      {count ? <div className={'rz-cards' + (teamView ? ' sq-teams' : '')}>
+      
+      {/* 动态搭建入口 */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="mb-10"
+      >
+        <Link to="/agent-studio" className="flex items-center justify-between p-8 md:p-12 rounded-[3rem] bg-gradient-to-br from-[#1d1d1f] to-[#2c2c2e] text-white shadow-2xl shadow-black/10 group overflow-hidden relative border border-white/10">
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/20 rounded-full translate-x-1/2 -translate-y-1/2 blur-[120px] group-hover:bg-blue-500/30 transition-all duration-700"></div>
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/20 backdrop-blur-md text-[10px] font-black uppercase tracking-[0.2em] mb-6 text-blue-400 border border-blue-500/30">
+              <Sparkles size={12} />
+              AI Agent Studio
+            </div>
+            <h2 className="text-4xl md:text-5xl font-black mb-6 tracking-tight">定制我的 AI 专家团队</h2>
+            <p className="text-gray-400 text-xl max-w-2xl leading-relaxed">
+              模仿 Trae CN 的智能体验。输入您的项目愿景，让 DeepSeek 为您精准组建、调度并编排专属的数字员工团队。
+            </p>
+          </div>
+          <div className="relative z-10 hidden lg:flex items-center gap-4">
+            <div className="w-20 h-20 rounded-[2rem] bg-white/5 backdrop-blur-xl border border-white/10 flex items-center justify-center group-hover:scale-110 group-hover:bg-blue-600 transition-all duration-500 shadow-2xl">
+              <ArrowRight size={40} />
+            </div>
+          </div>
+        </Link>
+      </motion.div>
+
+      {/* 社区共享团队板块 */}
+      {teamView && publicTeams.length > 0 && (
+        <section className="mb-20">
+          <div className="flex items-center justify-between mb-10 px-2">
+            <div>
+              <h2 className="text-2xl font-black text-[#1d1d1f] flex items-center gap-3">
+                <Globe size={24} className="text-blue-500" />
+                社区定制团队
+              </h2>
+              <p className="text-[#86868b] font-medium">由创客们共享的高质量 AI 协作组合</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {publicTeams.map((team, idx) => (
+              <motion.div
+                key={team.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.1 }}
+              >
+                <Link to={`/agent-workspace?teamId=${team.id}`} className="rz-card p-0 overflow-hidden bg-white/80 backdrop-blur-sm border border-gray-100 hover:border-blue-300 hover:shadow-2xl transition-all group block">
+                  <div className="p-6 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100 relative">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-600/20 group-hover:scale-110 transition-transform">
+                        <UsersRound size={24} />
+                      </div>
+                      <div className="flex flex-col items-end">
+                        <span className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-1">DeepSeek 驱动</span>
+                        <span className="text-[10px] font-bold text-gray-400">@{team.author_name?.split('@')[0]}</span>
+                      </div>
+                    </div>
+                    <h3 className="text-xl font-bold text-[#1d1d1f] mb-2 group-hover:text-blue-600 transition-colors">{team.name}</h3>
+                    <p className="text-sm text-gray-500 line-clamp-2 min-h-[2.5rem] italic">"{team.mission}"</p>
+                  </div>
+                  <div className="p-6">
+                    <div className="flex flex-wrap gap-2 mb-6">
+                      {team.team_members?.slice(0, 3).map((m: any) => (
+                        <div key={m.id} className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-50 text-gray-600 text-[10px] font-bold border border-gray-100">
+                          <Bot size={10} />
+                          {m.custom_agents?.name}
+                        </div>
+                      ))}
+                      {team.team_members?.length > 3 && (
+                        <div className="px-3 py-1 rounded-full bg-gray-50 text-gray-400 text-[10px] font-bold">
+                          +{team.team_members.length - 3}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between text-blue-600 font-bold text-sm">
+                      <span>立即启用团队</span>
+                      <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="sq-bar">
         {teamView ? visibleTeams.map(id => <TeamCard id={id} key={id} />) :
           visibleAgents.map(item => <AgentCard key={item.id} item={item} />)}
         {!teamView && !query && group === '全部' &&

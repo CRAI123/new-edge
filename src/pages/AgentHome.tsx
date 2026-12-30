@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
-import { ArrowDown, ArrowRight, FileText, Sparkles } from 'lucide-react'
+import { ArrowDown, ArrowRight, FileText, Sparkles, Users, Bot, Trash2, Plus } from 'lucide-react'
 import { roles, type Brief, type Role } from '../../shared/campaign'
 import flight from '@/assets/cloud-flight.jpg'
 import { SquareLinks, StudioOutlet } from './AgentNavigation'
 import { agents } from './agentCatalog'
+import { supabase } from '@/lib/supabase'
+import { useUserStore } from '@/store/useUserStore'
+import { showToast } from '@/lib/utils'
 import './agentHome.css'
 
 const cases = [
@@ -73,17 +76,62 @@ export default function AgentHome() {
   const [template, setTemplate] = useState<Brief>()
   const [goal, setGoal] = useState('')
   const [selected, select] = useState(0)
+  const [customTeams, setCustomTeams] = useState<any[]>([])
+  const { user } = useUserStore()
   const location = useLocation()
+
+  useEffect(() => {
+    if (!user) {
+      setCustomTeams([])
+      return
+    }
+    fetchTeams()
+  }, [user])
+
+  const fetchTeams = async () => {
+    const { data, error } = await supabase
+      .from('custom_teams')
+      .select('*, team_members(*, custom_agents(*))')
+      .order('created_at', { ascending: false })
+    
+    if (error) {
+      console.error('Error fetching teams:', error)
+      return
+    }
+    setCustomTeams(data || [])
+  }
+
+  const handleDeleteTeam = async (e: React.MouseEvent, teamId: string) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (!confirm('确定要解散这支团队吗？此操作不可撤销。')) return
+
+    try {
+      const { error } = await supabase
+        .from('custom_teams')
+        .delete()
+        .eq('id', teamId)
+      
+      if (error) throw error
+      showToast('success', '团队已解散')
+      fetchTeams()
+    } catch (err) {
+      showToast('error', '删除失败')
+    }
+  }
+
   useEffect(() => {
     if (location.hash !== '#agents' && location.hash !== '#scenarios') return
     document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'})
   }, [location.hash, location.key])
+
   function start(value: Role = 'team', brief?: Brief) {
     setTemplate(brief)
     const next = new URLSearchParams(params)
     next.set('studio', value)
     setParams(next, {preventScrollReset:true})
   }
+
   return <div id="home" className="rz-page">
     <section className="rz-hero" aria-labelledby="rz-title">
       <div className="rz-wrap rz-intro">
@@ -110,6 +158,63 @@ export default function AgentHome() {
         </div>
       </div>
     </section>
+
+    {/* 我的自定义团队 */}
+    {customTeams.length > 0 && (
+      <section className="rz-custom-teams bg-white/50 backdrop-blur-sm py-20 border-y border-gray-100">
+        <div className="rz-wrap">
+          <div className="rz-section-head mb-10">
+            <div>
+              <h2 className="heading-medium mb-2">我的 AI 工作室</h2>
+              <p className="text-gray-500">您亲自搭建并调优的专属专家团队</p>
+            </div>
+            <Link to="/agent-studio" className="btn-primary px-6 py-2 rounded-full text-sm flex items-center gap-2">
+              <Plus size={16} /> 组建新团队
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {customTeams.map(team => (
+              <div 
+                key={team.id} 
+                className="group rz-card p-0 overflow-hidden bg-white border border-gray-100 hover:border-blue-200 hover:shadow-xl transition-all"
+              >
+                <div className="p-6 bg-gradient-to-br from-gray-50 to-white border-b border-gray-100">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-600/20">
+                      <Users size={24} />
+                    </div>
+                    <button 
+                      onClick={(e) => handleDeleteTeam(e, team.id)}
+                      className="p-2 text-gray-400 hover:text-rose-500 transition-colors"
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
+                  <h3 className="text-xl font-bold text-[#1d1d1f] mb-2">{team.name}</h3>
+                  <p className="text-sm text-gray-500 line-clamp-2 min-h-[2.5rem] italic">"{team.mission}"</p>
+                </div>
+                <div className="p-6">
+                  <div className="flex flex-wrap gap-2 mb-6">
+                    {team.team_members?.map((m: any) => (
+                      <div key={m.id} className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold">
+                        <Bot size={12} />
+                        {m.custom_agents?.name}
+                      </div>
+                    ))}
+                  </div>
+                  <Link 
+                    to={`/agent-workspace?teamId=${team.id}`}
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gray-900 text-white font-bold hover:bg-[#0071e3] transition-colors"
+                  >
+                    立即启动协同办公 <ArrowRight size={18} />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
     <section className="rz-agents" id="agents">
       <div className="rz-wrap">
         <div className="rz-section-head">

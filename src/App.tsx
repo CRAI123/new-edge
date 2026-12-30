@@ -16,6 +16,8 @@ import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 // 路由级代码分割：非首页 / 管理后台页面全部延迟加载
 const EducationHome = lazy(() => import("@/pages/Home"));
 const AgentSquare = lazy(() => import("@/pages/AgentSquare"));
+const AgentStudio = lazy(() => import("@/pages/AgentStudio"));
+const CustomWorkspace = lazy(() => import("@/pages/CustomWorkspace"));
 const Products = lazy(() => import("@/pages/Products"));
 const Team = lazy(() => import("@/pages/Team"));
 const Contact = lazy(() => import("@/pages/Contact"));
@@ -78,6 +80,8 @@ function AnimatedRoutes() {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<motion.div {...pageTransition}><AgentHome /></motion.div>} />
         <Route path="/agents" element={<motion.div {...pageTransition}><AgentSquare /></motion.div>} />
+        <Route path="/agent-studio" element={<motion.div {...pageTransition}><AgentStudio /></motion.div>} />
+        <Route path="/agent-workspace" element={<motion.div {...pageTransition}><CustomWorkspace /></motion.div>} />
         <Route path="/teams" element={<motion.div {...pageTransition}><AgentSquare teamView /></motion.div>} />
         <Route path="/education" element={<motion.div {...pageTransition}><EducationHome /></motion.div>} />
         <Route path="/products" element={<motion.div {...pageTransition}><Products /></motion.div>} />
