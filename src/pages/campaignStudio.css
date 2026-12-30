@@ -1,0 +1,44 @@
+.rz-studio {
+  margin:auto; padding:0; border:0; width:min(650px,94vw); max-width:94vw;
+  max-height:90vh; max-height:90dvh; color:var(--rz-ink); border-radius:36px;
+  box-shadow:0 32px 100px #00174238; background:white; overscroll-behavior:contain;
+}
+.rz-studio::backdrop { background:rgba(14,30,63,.42); backdrop-filter:blur(5px); }
+.rz-sheet { padding:30px 36px 34px; }
+.rz-studio-head, .rz-field-pair, .rz-helper, .rz-controls, .rz-back, .rz-dismiss { display:flex; align-items:center; }
+.rz-studio-head, .rz-helper { justify-content:space-between; }
+.rz-dismiss { color:var(--rz-body); border-radius:50%; background:#f5f5f7; width:36px; height:36px; justify-content:center; }
+.rz-dismiss:hover { color:var(--rz-blue); background:#e5eeff; }
+.rz-studio h2 { font-size:28px; font-weight:700; letter-spacing:-.025em; margin:12px 0 26px; }
+.rz-studio fieldset { min-width:0; display:grid; gap:18px; }
+.rz-field-pair { gap:14px; }
+.rz-studio label { flex:1; min-width:0; font-size:14px; font-weight:600; color:var(--rz-ink); display:block; }
+.rz-studio :is(input,textarea,select) {
+  font-size:15px; font-weight:400; display:block; width:100%; min-width:0; border:1px solid transparent;
+  border-radius:16px; padding:12px 13px; margin-top:7px; line-height:1.6; background:#f5f5f7; color:var(--rz-ink);
+}
+.rz-studio :is(input,textarea,select):focus { outline:none; background:white; border-color:var(--rz-blue); box-shadow:0 0 0 3px #e9efff; }
+.rz-studio textarea { resize:vertical; min-height:86px; }
+.rz-helper { margin-top:-10px; font-size:13px; color:var(--rz-body); }
+.rz-helper button,.rz-back { color:var(--rz-blue); font-weight:500; gap:6px; }
+.rz-hint { font-size:13px; line-height:1.7; margin-top:22px; color:var(--rz-body); }
+.rz-controls { justify-content:flex-end; margin-top:22px; gap:12px; flex-wrap:wrap; }
+.rz-controls .rz-btn { padding-inline:20px; min-height:46px; font-size:15px; gap:8px; }
+.rz-back { margin-right:auto; font-size:14px; }
+.rz-results { overflow-wrap:anywhere; }
+.rz-results > p { background:#f5f5f7; border-radius:18px; padding:14px 18px; }
+.rz-results p { color:var(--rz-body); font-size:15px; white-space:pre-line; line-height:1.8; }
+.rz-results h3 { margin:20px 0 6px; font-size:17px; font-weight:650; }
+.rz-results .rz-controls { border-top:1px solid #e3eaf4; padding-top:22px; }
+.rz-error { color:#ac300f; font-size:14px; margin-top:14px; }
+@media(max-width:600px) {
+ .rz-studio { border-radius:25px; }
+ .rz-sheet { padding:20px; }
+ .rz-field-pair { flex-direction:column; align-items:stretch; }
+ .rz-studio fieldset { gap:14px; }
+ .rz-studio h2 { margin:8px 0 18px; font-size:23px; }
+ .rz-studio :is(input,textarea,select) { font-size:16px; padding:9px 10px; }
+ .rz-controls { gap:8px; }
+ .rz-controls .rz-btn { flex:1; padding:0 12px; font-size:14px; }
+ .rz-controls .rz-back { width:100%; margin-bottom:6px; }
+}

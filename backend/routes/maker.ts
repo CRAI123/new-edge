@@ -1,6 +1,7 @@
 import express from 'express'
 import { supabase } from '../utils/supabase.js'
 import { danger, parseInput } from '../../shared/maker.js'
+import { parseBrief } from '../../shared/campaign.js'
 import { generatePlan, modelConfig } from '../utils/makerModel.js'
 
 const router = express.Router()
@@ -36,8 +37,11 @@ router.post('/', async (req, res) => {
   if (!req.is('application/json') || Number(req.headers['content-length']) > 8192 || JSON.stringify(req.body || {}).length > 4096) {
     res.status(400).json({error:'请缩短输入后再试。'}); return
   }
-  const input = parseInput(req.body)
-  if (!input || danger(input)) {
+  const input = parseBrief(req.body) || parseInput(req.body)
+  if (req.body?.task === 'marketing' && !input) {
+    res.status(400).json({error:'请检查产品、目标人群和推广目标。'}); return
+  }
+  if (!input || (input.task !== 'marketing' && danger(input))) {
     res.status(400).json({error:'请检查输入内容，涉及设备安全时请先停止使用。'}); return
   }
   if (!modelConfig()) { res.status(503).json({error:'暂未配置模型，本地方案仍可使用。'}); return }

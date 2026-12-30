@@ -33,8 +33,8 @@ export default function Banner() {
     fetchBanner();
   }, []);
 
-  // 只有在首页 (路径为 '/') 才显示横幅
-  if (!banner || !banner.enabled || !isVisible || location.pathname !== '/') return null;
+  // 原创客教育首页的公告随该页面展示。
+  if (!banner || !banner.enabled || !isVisible || location.pathname !== '/education') return null;
 
   return (
     <AnimatePresence>

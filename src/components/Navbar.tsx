@@ -1,16 +1,64 @@
-import { Link, useNavigate } from "react-router-dom";
-import { Sparkles, User, LogIn, LayoutDashboard, LogOut, Settings, ChevronDown, Menu, X, ShieldAlert } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { BookOpen, GraduationCap, Printer, ShoppingBag, Wrench, Sparkles, User, LogIn, LayoutDashboard, LogOut, Settings, ChevronDown, Menu, X, ShieldAlert } from "lucide-react";
 import { useUserStore } from "@/store/useUserStore";
 import MemberBadge from "./Badge/MemberBadge";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
+
+const educationLinks = [
+  { to: "/education", label: "教育首页", icon: GraduationCap },
+  { to: "/ai", label: "AI 创客助手", icon: Sparkles },
+  { to: "/resources", label: "课件资源", icon: BookOpen },
+  { to: "/advice", label: "创客工具箱", icon: Wrench },
+  { to: "/printers", label: "设备方案", icon: Printer },
+  { to: "/products", label: "原创周边", icon: ShoppingBag },
+];
 
 export default function Navbar() {
   const { user, isAdmin, setUser } = useUserStore();
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [openMenu, setOpenMenu] = useState<"education" | "account" | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const navRef = useRef<HTMLElement>(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const isDropdownOpen = openMenu === "account";
+  const educationOpen = openMenu === "education";
+  const educationActive = educationLinks.some(link => link.to === location.pathname);
+
+  function closeMenus() {
+    setOpenMenu(null);
+    setIsMobileMenuOpen(false);
+  }
+
+  useEffect(() => { closeMenus(); }, [location.key]);
+
+  useEffect(() => {
+    if (!openMenu && !isMobileMenuOpen) return;
+    const outside = (event: Event) => {
+      if (!navRef.current?.contains(event.target as Node)) closeMenus();
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const name = openMenu || "mobile";
+      navRef.current?.querySelector<HTMLButtonElement>(
+        '[aria-controls="' + (isMobileMenuOpen && educationOpen ? "mobile-education" : name) + '"]'
+      )?.focus();
+      if (openMenu) setOpenMenu(null);
+      else setIsMobileMenuOpen(false);
+    };
+    const breakpoint = window.matchMedia("(min-width: 1024px)");
+    breakpoint.addEventListener("change", closeMenus);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      breakpoint.removeEventListener("change", closeMenus);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [openMenu, isMobileMenuOpen, educationOpen]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -19,7 +67,50 @@ export default function Navbar() {
   };
 
   const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
+    setOpenMenu(null);
+    setIsMobileMenuOpen(current => !current);
+  };
+
+  const goHome = () => {
+    closeMenus();
+    window.scrollTo({ top: 0 });
+  };
+
+  const primaryLinks = (mobile: boolean) => {
+    const item = mobile
+      ? "flex items-center gap-2 w-full px-4 py-3.5 rounded-2xl bg-[#f5f5f7]/60 hover:bg-[#f5f5f7] text-base font-semibold"
+      : "inline-flex items-center gap-1.5 py-2 hover:text-[#0071e3] transition-colors nav-link-scan";
+    const panelId = mobile ? "mobile-education" : "education";
+    return <>
+      <Link to="/" onClick={goHome} className={item}>首页</Link>
+      <Link to="/#agents" onClick={closeMenus} className={item}>智能体广场</Link>
+      <Link to="/?studio=team" onClick={closeMenus} className={item + " text-[#0865ce] font-semibold"}>
+        <Sparkles size={16} />工作台
+      </Link>
+      <div className="relative" onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget) && educationOpen) setOpenMenu(null);
+      }}>
+        <button type="button" aria-expanded={educationOpen} aria-controls={panelId}
+          className={item + (educationActive || educationOpen ? " text-[#0071e3]" : "")}
+          onClick={() => setOpenMenu(educationOpen ? null : "education")}>
+          创客教育
+          <ChevronDown size={15} className={"ml-auto transition-transform " + (educationOpen ? "rotate-180" : "")} />
+        </button>
+        {educationOpen && (mobile === isMobileMenuOpen) && (
+          <div id={panelId} className={mobile
+            ? "mt-2 grid grid-cols-2 gap-1 rounded-2xl bg-[#f5f5f7] p-2"
+            : "absolute top-full left-1/2 -translate-x-1/2 mt-3 w-[340px] grid grid-cols-2 gap-1 p-3 rounded-3xl bg-white shadow-[0_12px_42px_-10px_rgba(0,0,0,0.18)] border border-black/5"}>
+            {educationLinks.map(({to, label, icon: Icon}) => (
+              <Link key={to} to={to} onClick={closeMenus} aria-current={location.pathname === to ? "page" : undefined}
+                className="flex items-center gap-2 rounded-xl px-2 sm:px-3 py-3 text-[13px] sm:text-sm whitespace-nowrap transition-colors hover:bg-blue-50 hover:text-[#0071e3] aria-[current=page]:text-[#0071e3]">
+                <Icon size={17} className="text-[#0071e3] shrink-0" />{label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+      <Link to="/community" onClick={closeMenus} className={item}>社区</Link>
+    </>;
   };
 
   const levelNames = {
@@ -31,8 +122,8 @@ export default function Navbar() {
 
   return (
     <div className="relative z-[100] pt-3 md:pt-5 px-4 md:px-8 pb-3 pointer-events-none">
-    <nav className="mx-auto max-w-7xl h-16 md:h-20 px-4 md:px-8 flex items-center justify-between rounded-2xl md:rounded-[2rem] bg-white/75 backdrop-blur-2xl border border-white/80 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.1)] pointer-events-auto transition-all relative">
-      <Link to="/" className="flex items-center gap-3 group">
+    <nav ref={navRef} aria-label="主导航" className="mx-auto max-w-7xl h-16 md:h-20 px-4 xl:px-8 flex items-center justify-between rounded-2xl md:rounded-[2rem] bg-white/75 backdrop-blur-2xl border border-white/80 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.1)] pointer-events-auto transition-all relative">
+      <Link to="/" onClick={goHome} className="flex items-center gap-3 group shrink-0">
         <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl overflow-hidden bg-white shadow-sm transition-all duration-500 group-hover:scale-105 group-hover:shadow-[0_10px_24px_-6px_rgba(0,113,227,0.35)] shimmer-border">
           <img 
             src="/logo.png" 
@@ -46,46 +137,28 @@ export default function Navbar() {
         </div>
       </Link>
       
-      {/* Desktop Navigation */}
-      <div className="hidden lg:flex items-center gap-4 xl:gap-7 text-[14px] xl:text-[15px] whitespace-nowrap font-medium text-[#1d1d1f]">
-        <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">首页</Link>
-        <Link to="/ai" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-1 text-[#0865ce] font-semibold hover:text-[#004a99]"><Sparkles className="w-4 h-4" />AI 助手</Link>
-        <Link to="/printers" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">设备方案</Link>
-        <Link to="/advice" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">工具箱</Link>
-        <Link to="/products" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">周边</Link>
-        <Link to="/resources" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">课件资源</Link>
-        <Link to="/community" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">大神社区</Link>
-        <Link to="/team" onClick={() => setIsMobileMenuOpen(false)} className="hover:text-[#0071e3] transition-colors nav-link-scan">关于我们</Link>
-        {(user?.role === 'reviewer' || isAdmin) && (
-          <Link to="/admin/moderation" onClick={() => setIsMobileMenuOpen(false)} className="text-orange-500 flex items-center gap-1 font-bold nav-link-scan group">
-            <ShieldAlert className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
-            内容审核
-          </Link>
-        )}
-        {isAdmin && (
-          <Link to="/admin" onClick={() => setIsMobileMenuOpen(false)} className="text-[#0071e3] flex items-center gap-1 font-bold nav-link-scan group">
-            <LayoutDashboard className="w-4 h-4 transition-transform duration-300 group-hover:rotate-12" />
-            后台管理
-          </Link>
-        )}
+      <div className="hidden lg:flex items-center gap-8 xl:gap-11 whitespace-nowrap text-[15px] font-medium text-[#1d1d1f]">
+        {primaryLinks(false)}
       </div>
 
       {/* User Auth / Mobile Menu Button */}
       <div className="flex items-center gap-4">
-        <div className="hidden lg:flex"> {/* Only show desktop user auth on large screens */}
+        <div className="hidden lg:flex">
           {user ? (
             <div 
               className="relative"
-              onMouseEnter={() => setIsDropdownOpen(true)}
-              onMouseLeave={() => setIsDropdownOpen(false)}
+              onMouseEnter={() => setOpenMenu("account")}
+              onMouseLeave={() => setOpenMenu(null)}
+              onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpenMenu(null); }}
             >
-              <div className="flex items-center gap-3 cursor-pointer p-1 rounded-full hover:bg-[#f5f5f7] transition-all">
+              <button type="button" aria-label="账号菜单" aria-expanded={isDropdownOpen} aria-controls="account"
+                onClick={() => setOpenMenu("account")} className="flex items-center gap-3 cursor-pointer p-1 rounded-full hover:bg-[#f5f5f7] transition-all">
                 <MemberBadge level={user.level} size="sm" />
                 <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center border border-[#d2d2d7] shadow-sm overflow-hidden">
                   <User className="w-5 h-5 text-[#86868b]" />
                 </div>
                 <ChevronDown className={`w-4 h-4 text-[#86868b] transition-transform duration-300 ${isDropdownOpen ? 'rotate-180' : ''}`} />
-              </div>
+              </button>
 
               <AnimatePresence>
                 {isDropdownOpen && (
@@ -94,7 +167,7 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.95 }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
-                    className="absolute right-0 mt-2 w-72 bg-white/80 backdrop-blur-xl rounded-2xl shadow-2xl border border-[#d2d2d7] overflow-hidden origin-top-right"
+                    id="account" className="absolute right-0 top-full w-72 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-[#d2d2d7] overflow-hidden origin-top-right"
                   >
                     <div className="p-5 border-b border-[#f5f5f7]">
                       <div className="flex items-center gap-3 mb-4">
@@ -164,7 +237,7 @@ export default function Navbar() {
 
         {/* Mobile menu button */}
         <div className="lg:hidden">
-          <button aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? "关闭导航" : "展开导航"} onClick={toggleMobileMenu} className="p-2 rounded-full hover:bg-[#f5f5f7] transition-all">
+          <button aria-controls="mobile" aria-expanded={isMobileMenuOpen} aria-label={isMobileMenuOpen ? "关闭导航" : "展开导航"} onClick={toggleMobileMenu} className="p-2 rounded-full hover:bg-[#f5f5f7] transition-all">
             {isMobileMenuOpen ? <X className="w-6 h-6 text-[#1d1d1f]" /> : <Menu className="w-6 h-6 text-[#1d1d1f]" />}
           </button>
         </div>
@@ -178,40 +251,11 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="absolute top-[calc(100%+0.5rem)] left-0 w-full bg-white/95 backdrop-blur-2xl border border-white/80 shadow-[0_20px_40px_-12px_rgba(0,0,0,0.15)] rounded-2xl lg:hidden overflow-hidden z-[90]"
+            id="mobile" className="absolute top-[calc(100%+0.5rem)] left-0 w-full bg-white/95 backdrop-blur-2xl border border-white/80 shadow-[0_20px_40px_-12px_rgba(0,0,0,0.15)] rounded-2xl lg:hidden overflow-hidden z-[90]"
           >
             <div className="flex flex-col p-4 gap-2 max-h-[calc(100vh-8rem)] overflow-y-auto">
-              {/* Navigation Links */}
               <div className="flex flex-col gap-2">
-                <Link to="/" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-[#1d1d1f]">
-                  首页
-                  <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />
-                </Link>
-                <Link to="/ai" onClick={toggleMobileMenu} className="flex items-center justify-between px-4 py-3 rounded-2xl bg-blue-50 text-base font-semibold text-blue-700">AI 创客助手<Sparkles className="w-5 h-5" /></Link>
-                <Link to="/printers" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-[#1d1d1f]">
-                  设备方案
-                  <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />
-                </Link>
-                <Link to="/advice" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-[#1d1d1f]">
-                  创客工具箱
-                  <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />
-                </Link>
-                <Link to="/products" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-[#1d1d1f]">
-                  原创周边
-                  <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />
-                </Link>
-                <Link to="/resources" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-[#1d1d1f]">
-                  课件资源
-                  <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />
-                </Link>
-                <Link to="/community" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-[#1d1d1f]">
-                  大神社区
-                  <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />
-                </Link>
-                <Link to="/team" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-[#1d1d1f]">
-                  关于我们
-                  <ChevronDown className="w-5 h-5 -rotate-90 text-[#86868b]" />
-                </Link>
+                {primaryLinks(true)}
                 {(user?.role === 'reviewer' || isAdmin) && (
                   <Link to="/admin/moderation" onClick={toggleMobileMenu} className="flex items-center justify-between p-4 rounded-2xl bg-[#f5f5f7]/50 hover:bg-[#f5f5f7] active:bg-[#e5e5ea] transition-all text-[17px] font-semibold text-orange-500">
                     <div className="flex items-center gap-2">

@@ -8,12 +8,13 @@ import CookieBanner from "@/components/CookieBanner";
 import ToastViewport from "@/components/ToastViewport";
 import ForcePasswordChangeModal from "@/components/ForcePasswordChangeModal";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import Home from "@/pages/Home";
+import AgentHome from "@/pages/AgentHome";
 import { supabase } from "@/lib/supabase";
 import { useUserStore } from "@/store/useUserStore";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 
 // 路由级代码分割：非首页 / 管理后台页面全部延迟加载
+const EducationHome = lazy(() => import("@/pages/Home"));
 const Products = lazy(() => import("@/pages/Products"));
 const Team = lazy(() => import("@/pages/Team"));
 const Contact = lazy(() => import("@/pages/Contact"));
@@ -67,13 +68,15 @@ function AnimatedRoutes() {
   
   // 滚动到顶部，带有平滑动画
   useEffect(() => {
+    if (location.pathname === "/" && window.location.hash) return;
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [location.pathname]);
 
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<motion.div {...pageTransition}><Home /></motion.div>} />
+        <Route path="/" element={<motion.div {...pageTransition}><AgentHome /></motion.div>} />
+        <Route path="/education" element={<motion.div {...pageTransition}><EducationHome /></motion.div>} />
         <Route path="/products" element={<motion.div {...pageTransition}><Products /></motion.div>} />
         <Route path="/resources" element={<motion.div {...pageTransition}><Resources /></motion.div>} />
         <Route path="/printers" element={<motion.div {...pageTransition}><Printers /></motion.div>} />

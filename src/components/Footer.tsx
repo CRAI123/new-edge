@@ -20,17 +20,19 @@ export default function Footer() {
             </div>
           </Link>
           <p className="leading-relaxed">
-            连接创意与未来教育。我们致力于为每一位科创教育者提供最优质的课件资源、原创IP周边与创作工具箱支持。
+            用 AI 策划推广、制作内容，也能在这里找课件、学建模，动手做出自己的作品。
           </p>
           <div className="flex gap-3 pt-1">
+            <span className="px-3 py-1 rounded-full bg-white border border-[#d2d2d7] text-xs text-[#1d1d1f] chip">AI 智能体</span>
             <span className="px-3 py-1 rounded-full bg-white border border-[#d2d2d7] text-xs text-[#1d1d1f] chip">创客教育</span>
-            <span className="px-3 py-1 rounded-full bg-white border border-[#d2d2d7] text-xs text-[#1d1d1f] chip">STEM 创新</span>
           </div>
         </div>
         
         <div>
           <h4 className="text-[#1d1d1f] font-semibold mb-6">核心业务</h4>
           <ul className="flex flex-col gap-3">
+            <li><Link to="/#agents" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">智能体广场</Link></li>
+            <li><Link to="/?studio=team" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">营销工作台</Link></li>
             <li><Link to="/printers" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">设备方案</Link></li>
             <li><Link to="/ai" className="hover:text-[#0071e3]">AI 创客助手</Link></li>
             <li><Link to="/advice" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">创客工具箱</Link></li>
@@ -42,6 +44,7 @@ export default function Footer() {
         <div>
           <h4 className="text-[#1d1d1f] font-semibold mb-6">教育资源</h4>
           <ul className="flex flex-col gap-3">
+            <li><Link to="/education" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">创客教育首页</Link></li>
             <li><Link to="/resources?stage=primary" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">小学资源包</Link></li>
             <li><Link to="/resources?stage=middle" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">初中课件集</Link></li>
             <li><Link to="/resources?stage=high" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">高中创新项目</Link></li>
@@ -51,10 +54,11 @@ export default function Footer() {
         <div>
           <h4 className="text-[#1d1d1f] font-semibold mb-6">联系与支持</h4>
           <ul className="flex flex-col gap-3">
+            <li><Link to="/team" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">关于我们</Link></li>
             <li className="text-[#1d1d1f]">邮箱：<a href="mailto:studio@post.rayzo.cn" className="hover:text-[#0071e3] transition-colors">studio@post.rayzo.cn</a></li>
             <li className="text-[#86868b]">所在地：湖南 · 长沙 · 学生创客团队</li>
             <li className="pt-1"><Link to="/contact" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-[#d2d2d7] hover:bg-[#0071e3] hover:text-white hover:border-[#0071e3] text-[#1d1d1f] text-xs font-semibold transition-all">
-              邮件联系
+              企业合作与咨询
             </Link></li>
           </ul>
         </div>
