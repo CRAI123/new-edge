@@ -1,18 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Copy, Download, LoaderCircle, Sparkles, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { useUserStore } from '@/store/useUserStore'
-import { campaignTemplate, parseBrief, roles, stepCount, type Brief, type Role } from '../../shared/campaign'
+import { campaignTemplate, isTeam, parseBrief, roles, stepCount, teams, type Brief, type Role } from '../../shared/campaign'
 import { parsePlan, type Plan } from '../../shared/maker'
+import { examples } from './agentCatalog'
 import './campaignStudio.css'
 
 const endpoint = (import.meta.env.VITE_API_BASE_URL || '') + '/api/maker'
 const storageKey = 'rayzo.campaign.resume'
-const sample: Brief = {
-  task: 'marketing', role: 'team', product: '巷口茶铺的桂花乌龙', audience: '周边写字楼的上班族',
-  goal: '用 500 元预算推广新店，围绕午休时间做一周宣传，吸引附近的上班族到店试喝。',
-}
 type Props = { role: Role; template?: Brief; resume: boolean; close: () => void }
 
 function initial({role, template, resume}: Props): Brief {
@@ -37,7 +34,10 @@ export default function CampaignStudio(props: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const request = useRef<AbortController>()
   const current = roles[brief.role]
-  const loginPath = '/auth?mode=login&callback=' + encodeURIComponent('/?studio=' + brief.role + '&resume=1')
+  const { pathname } = useLocation()
+  const members = isTeam(brief.role) ? teams[brief.role].members : null
+  const sample = brief.role === 'release' || brief.role === 'recruit' ? examples[brief.role] : examples.opening
+  const loginPath = '/auth?mode=login&callback=' + encodeURIComponent(pathname + '?studio=' + brief.role + '&resume=1')
   const canGenerate = status?.configured && (user || status.preview)
 
   useEffect(() => {
@@ -105,10 +105,14 @@ export default function CampaignStudio(props: Props) {
     }
   }
 
+  function heading(i:number, title:string) {
+    const member = members?.[i]
+    return (i + 1) + '. ' + (member ? roles[member[0]].name + ' · ' : '') + title
+  }
   function asText() {
     if (!result) return ''
     return [brief.product + ' · ' + current.output, result.source + ' · 睿造云', result.plan.summary,
-      ...result.plan.steps.map((step,i) => (i+1) + '. ' + step.title + '\n' + step.body)].join('\n\n')
+      ...result.plan.steps.map((step,i) => heading(i, step.title) + '\n' + step.body)].join('\n\n')
   }
   function download() {
     const link = document.createElement('a')
@@ -132,7 +136,7 @@ export default function CampaignStudio(props: Props) {
       <h2 id="studio-title">{result ? current.output : '这次想推广什么？'}</h2>
       {result ? <div className="rz-results" aria-live="polite">
         <p>{result.plan.summary}</p>
-        {result.plan.steps.map((step,i) => <div key={i}><h3>{i+1}. {step.title}</h3><p>{step.body}</p></div>)}
+        {result.plan.steps.map((step,i) => <div key={i}><h3>{heading(i, step.title)}</h3><p>{step.body}</p></div>)}
         <div className="rz-controls">
           <button className="rz-back" onClick={() => { setResult(undefined); setError('') }}><ArrowLeft size={16} /> 修改需求</button>
           <button className="rz-btn btn-secondary" onClick={copy}>{copied ? <Check size={16} /> : <Copy size={16} />}{copied ? '已复制' : '复制'}</button>
@@ -145,13 +149,15 @@ export default function CampaignStudio(props: Props) {
               {Object.entries(roles).map(([id, role]) => <option key={id} value={id}>{role.name} · {role.output}</option>)}
             </select>
           </label>
+          {members && <p className="rz-assignment">{members.map(([id,task]) =>
+            <span key={id}>{roles[id].name} · {task}</span>)}</p>}
           <div className="rz-field-pair">
             <label>品牌、产品或活动<input required maxLength={60} value={brief.product} placeholder="如，巷口茶铺的桂花乌龙" onChange={e => setBrief({...brief, product:e.target.value})} /></label>
             <label>目标人群<input required maxLength={60} value={brief.audience} placeholder="如，附近的上班族" onChange={e => setBrief({...brief, audience:e.target.value})} /></label>
           </div>
           <label>推广目标与要求<textarea rows={3} required maxLength={320} value={brief.goal} placeholder="描述你的目标，也可以加上预算、渠道或想结合的热点。"
             onChange={e => setBrief({...brief, goal:e.target.value})} /></label>
-          <div className="rz-helper"><button type="button" onClick={() => { setBrief({...sample, role:brief.role}); setError('') }}>填入茶铺示例</button><span>{brief.goal.length} / 320</span></div>
+          <div className="rz-helper"><button type="button" onClick={() => { setBrief({task:'marketing', role:brief.role, product:sample.product, audience:sample.audience, goal:sample.goal}); setError('') }}>填入{sample.label}示例</button><span>{brief.goal.length} / 320</span></div>
         </fieldset>
         <p className="rz-hint">{canGenerate ? '模板在本地生成。选择 AI 定制将把以上内容发给模型，请勿填写敏感信息。' :
           status?.configured ? '免费生成模板草稿，登录后可根据你的要求定制 AI 方案。' : '模板草稿可免费使用，无需登录。'}</p>

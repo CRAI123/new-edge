@@ -1,18 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { ArrowDown, ArrowRight, FileText, Sparkles } from 'lucide-react'
-import { isRole, roles, type Brief, type Role } from '../../shared/campaign'
+import { roles, type Brief, type Role } from '../../shared/campaign'
 import flight from '@/assets/cloud-flight.jpg'
+import { SquareLinks, StudioOutlet } from './AgentNavigation'
+import { agents } from './agentCatalog'
 import './agentHome.css'
-
-const Studio = lazy(() => import('./CampaignStudio'))
-
-const agents = [
-  { role: 'launch', text: '把推广目标拆成七天行动计划', group: '策略分析' },
-  { role: 'insight', text: '分析目标客群，找到产品卖点', group: '策略分析' },
-  { role: 'copy', text: '为同一产品写出三种社媒文案', group: '内容创作' },
-  { role: 'video', text: '编排镜头、旁白和字幕', group: '内容创作' },
-] as const
 
 const cases = [
   {
@@ -77,9 +70,7 @@ function Scenarios({selected, select, useCase}: CaseSelector & { useCase: (brief
 
 export default function AgentHome() {
   const [params, setParams] = useSearchParams()
-  const [filter, setFilter] = useState('全部')
   const [template, setTemplate] = useState<Brief>()
-  const role = params.get('studio')
   const [goal, setGoal] = useState('')
   const [selected, select] = useState(0)
   const location = useLocation()
@@ -92,13 +83,6 @@ export default function AgentHome() {
     const next = new URLSearchParams(params)
     next.set('studio', value)
     setParams(next, {preventScrollReset:true})
-  }
-  function close() {
-    const next = new URLSearchParams(params)
-    next.delete('studio')
-    next.delete('resume')
-    setParams(next, {replace:true, preventScrollReset:true})
-    setTemplate(undefined)
   }
   return <div id="home" className="rz-page">
     <section className="rz-hero" aria-labelledby="rz-title">
@@ -115,6 +99,7 @@ export default function AgentHome() {
             value={goal} onChange={e => setGoal(e.target.value)} />
           <button type="submit">免费体验 <ArrowRight size={17} /></button>
         </form>
+        <SquareLinks />
       </div>
       <div className="rz-preview">
         <img className="rz-sky" src={flight} fetchPriority="high" width="1983" height="793" alt="" />
@@ -128,13 +113,11 @@ export default function AgentHome() {
     <section className="rz-agents" id="agents">
       <div className="rz-wrap">
         <div className="rz-section-head">
-          <h2 className="heading-medium">智能体广场</h2>
-          <div className="rz-toggle" aria-label="筛选智能体" role="group">
-            {['全部','策略分析','内容创作'].map(f => <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}
-          </div>
+          <h2 className="heading-medium">精选智能体</h2>
+          <Link to="/agents" className="rz-try">查看全部智能体 <ArrowRight size={16} /></Link>
         </div>
         <div className="rz-cards">
-          {agents.filter(a => filter === '全部' || a.group === filter).map(a =>
+          {agents.map(a =>
             <button key={a.role} className={'rz-card card-hover rz-' + a.role} onClick={() => start(a.role)}>
               <span className="rz-art" aria-hidden="true" />
               <span className="rz-card-title">{roles[a.role].name}</span>
@@ -145,8 +128,6 @@ export default function AgentHome() {
       </div>
     </section>
     <Scenarios selected={selected} select={select} useCase={brief => start(brief.role, brief)} />
-    {isRole(role) && <Suspense fallback={<div role="status" className="rz-loading">正在打开工作台…</div>}>
-      <Studio key={role} role={role} template={template} resume={params.get('resume') === '1'} close={close} />
-    </Suspense>}
+    <StudioOutlet template={template} onClose={() => setTemplate(undefined)} />
   </div>
 }

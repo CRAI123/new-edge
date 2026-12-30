@@ -83,7 +83,8 @@ export default function Navbar() {
     const panelId = mobile ? "mobile-education" : "education";
     return <>
       <Link to="/" onClick={goHome} className={item}>首页</Link>
-      <Link to="/#agents" onClick={closeMenus} className={item}>智能体广场</Link>
+      <Link to="/agents" onClick={closeMenus} aria-current={location.pathname === "/agents" ? "page" : undefined}
+        className={item + (["/agents", "/teams"].includes(location.pathname) ? " text-[#0071e3]" : "")}>智能体广场</Link>
       <Link to="/?studio=team" onClick={closeMenus} className={item + " text-[#0865ce] font-semibold"}>
         <Sparkles size={16} />工作台
       </Link>

@@ -1,5 +1,5 @@
 import { estimate, parsePlan, printContext, schedule, type RequestData } from '../../shared/maker.js'
-import { roles, stepCount, type Brief } from '../../shared/campaign.js'
+import { isTeam, roles, stepCount, teams, type Brief } from '../../shared/campaign.js'
 
 export function modelConfig() {
   const key = process.env.RAYZO_AI_KEY || process.env.OPENAI_API_KEY
@@ -10,6 +10,9 @@ export function modelConfig() {
 }
 
 const campaignInstructions = {
+  opening: '分析周边潜在顾客的到店动机并给出验证办法，根据分析安排开业引流活动，再为该活动写一封可发布的到店邀请函。',
+  release: '提炼一个能被演示的新品卖点，标注需要核实的假设。围绕该卖点写一篇首发帖，再把帖子改编为有时间段、特写和旁白的30秒演示脚本。',
+  recruit: '先从活动日倒推招募排期，再写带有报名引导的完整招募帖，最后改编为30秒预热视频脚本。缺失的日期、地点或费用用待填项标记。',
   team: '围绕同一核心卖点，依次给出客群洞察、一篇可发布的社媒正文、30秒短视频分镜和七天发布排期。排期引用上文素材，注明评估指标。',
   launch: '将七天推广计划分为第1–2天、第3–5天、第6–7天。覆盖每一天，给出渠道、动作、预算分配和复盘指标。',
   insight: '依次给出需求假设、与替代方案的差异、低成本验证实验。区分已知事实与待验证推测。',
@@ -26,6 +29,10 @@ export async function generatePlan(input: RequestData | Brief, signal: AbortSign
   let persona = '你是睿造云的中小学信息科技与 3D 打印助教。'
   if (input.task === 'marketing') {
     persona = '你是睿造云的' + roles[input.role].name + '。'
+    if (isTeam(input.role)) {
+      const work = teams[input.role].members.map(([role, output]) => roles[role].name + '负责' + output)
+      persona += '按以下分工顺序每个岗位各输出一项结果，后续岗位沿用前面的决策。' + work.join('，') + '。'
+    }
     task = campaignInstructions[input.role] + '遵守用户的预算、时间、受众和渠道限制。没有实时联网能力，不得虚构热点、实际调研、优惠、销量、客户评价或保证效果。'
   } else if (lesson) {
     task = '为指定学段写一节可实际完成的课。依次为导入、示范、学生动手、评价设计四个环节，各环节时长（分钟）为' +

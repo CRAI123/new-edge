@@ -12,6 +12,9 @@
 .rz-studio h2 { font-size:28px; font-weight:700; letter-spacing:-.025em; margin:12px 0 26px; }
 .rz-studio fieldset { min-width:0; display:grid; gap:18px; }
 .rz-field-pair { gap:14px; }
+.rz-assignment { display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--rz-body); font-size:12px; margin-top:-8px; }
+.rz-assignment span { display:inline-flex; align-items:center; gap:6px; }
+.rz-assignment span::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--rz-blue); }
 .rz-studio label { flex:1; min-width:0; font-size:14px; font-weight:600; color:var(--rz-ink); display:block; }
 .rz-studio :is(input,textarea,select) {
   font-size:15px; font-weight:400; display:block; width:100%; min-width:0; border:1px solid transparent;

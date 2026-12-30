@@ -31,7 +31,8 @@ export default function Footer() {
         <div>
           <h4 className="text-[#1d1d1f] font-semibold mb-6">核心业务</h4>
           <ul className="flex flex-col gap-3">
-            <li><Link to="/#agents" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">智能体广场</Link></li>
+            <li><Link to="/agents" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">智能体广场</Link></li>
+            <li><Link to="/teams" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">AI 员工团队广场</Link></li>
             <li><Link to="/?studio=team" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">营销工作台</Link></li>
             <li><Link to="/printers" className="hover:text-[#0071e3] transition-colors nav-link-scan inline-block">设备方案</Link></li>
             <li><Link to="/ai" className="hover:text-[#0071e3]">AI 创客助手</Link></li>
